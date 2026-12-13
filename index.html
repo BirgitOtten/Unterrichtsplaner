@@ -324,8 +324,8 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
       <button class="btn btn-secondary" style="margin-left:auto" onclick="stundeZumStundenbuch()">Eintrag in der Stundenübersicht</button>
     </div>
   </div>
-  <div id="stInfo"></div>
   <div id="stInhalt"></div>
+  <div id="stInfo" style="margin-top:1.3rem"></div>
 </div>
 
 <!-- STUNDENBUCH -->
@@ -2242,7 +2242,7 @@ async function verbinde(h){
     const gleich=JSON.stringify([data,spData])===JSON.stringify([datei.notenApp,datei.spApp]);
     const lok=getMeta().geaendert||'', dat=datei.geaendert||'';
     let nimmDatei=true;
-    if(!gleich&&hatLokaleDaten()){
+    if(!gleich&&hatLokaleDaten()&&lok>dat){
       nimmDatei=(await abgleichFrage(zaehle(data,spData),lok,zaehle(datei.notenApp,datei.spApp),dat))==='datei';
     }
     if(nimmDatei){if(!gleich)await sichereVorUeberschreiben();uebernehme(datei);if(!gleich)toast('Daten aus dem Ordner geladen');}
