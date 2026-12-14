@@ -135,7 +135,14 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
 .st-wrap{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:1.3rem;align-items:start;}
 .ed-wrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:1.3rem;align-items:start;}
 @media(max-width:1050px){.st-wrap,.ed-wrap{grid-template-columns:1fr;}}
-.st-plan{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1.2rem;}
+.st-plan{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1.2rem;position:relative;}
+.np-pop{position:absolute;z-index:20;background:#fff;border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:.5rem;width:300px;}
+.np-pop .kopf{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;font-weight:600;margin-bottom:.35rem;}
+.np-pop .kopf button{border:none;background:none;cursor:pointer;font-size:1rem;color:var(--muted);line-height:1;}
+.np-pop .np button{padding:.38rem 0;font-size:.9rem;}
+.bem-link{border:none;background:none;cursor:pointer;color:var(--muted);font:inherit;font-size:.74rem;text-decoration:underline;padding:0;}
+.bem-txt{font-size:.74rem;color:var(--muted);font-style:italic;margin-top:.25rem;}
+.note-chip.hat-bem{box-shadow:inset 0 -2px 0 currentColor;}
 .tafel{background:var(--ink);color:#fff;text-align:center;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;padding:.35rem;border-radius:3px;margin:.9rem 12% 0;}
 .pult-reihe{display:flex;margin-top:1.4rem;}
 .pult-reihe.links{justify-content:flex-start;}.pult-reihe.mitte{justify-content:center;}.pult-reihe.rechts{justify-content:flex-end;}
@@ -731,7 +738,8 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
     <div class="form-group" style="margin-bottom:.7rem;"><label>Art</label>
       <select id="editNoteArt"><option value="UB">Unterrichtsbeteiligung</option><option value="HA">Hausaufgaben</option><option value="SO">Sonstiges</option><option value="KL">Klausur</option></select></div>
     <div class="form-group" style="margin-bottom:.7rem;"><label>Bezeichnung</label><input type="text" id="editNoteBezeichnung"></div>
-    <div class="form-group"><label>Datum</label><input type="date" id="editNoteDatum"></div>
+    <div class="form-group" style="margin-bottom:.7rem;"><label>Datum</label><input type="date" id="editNoteDatum"></div>
+    <div class="form-group"><label>Bemerkung (nur für dich)</label><textarea id="editNoteBemerkung" rows="3" placeholder="z. B. sehr gute Beiträge zum Wechselkurs"></textarea></div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('modalNote')">Abbrechen</button>
       <button class="btn btn-primary" onclick="saveNote()">Speichern</button>
@@ -1110,11 +1118,25 @@ function deleteKlasse(k){
   ['stundenplan','stundenbuch','anwesenheit','hausaufgaben'].forEach(x=>spData[x]=spData[x].filter(e=>e.klasse!==k));
   saveN();saveS();refreshAll();
 }
+function renameKlasse(alt){
+  const neu=(prompt('Neue Bezeichnung für die Klasse „'+alt+'“:',alt)||'').trim();
+  if(!neu||neu===alt)return;
+  if(data.klassen.includes(neu))return alert('Eine Klasse „'+neu+'“ gibt es schon.');
+  if(neu.includes('|'))return alert('Das Zeichen | ist in Klassennamen nicht erlaubt.');
+  data.klassen=data.klassen.map(k=>k===alt?neu:k);
+  data.schueler.forEach(s=>{s.klassen=s.klassen.map(k=>k===alt?neu:k);});
+  data.noten.forEach(n=>{if(n.klasse===alt)n.klasse=neu;});
+  data.kurse.forEach(x=>{if(x.klasse===alt)x.klasse=neu;});
+  if(data.sitzplaene[alt]){data.sitzplaene[neu]=data.sitzplaene[alt];delete data.sitzplaene[alt];}
+  ['belegung','bemerkungen'].forEach(f=>{const o=data[f];Object.keys(o).forEach(key=>{const t=key.split('|');if(t[1]===alt){t[1]=neu;o[t.join('|')]=o[key];delete o[key];}});});
+  ['stundenplan','stundenbuch','anwesenheit','hausaufgaben'].forEach(x=>spData[x].forEach(e=>{if(e.klasse===alt)e.klasse=neu;}));
+  saveN();saveS();refreshAll();toast('Klasse umbenannt: '+alt+' → '+neu);
+}
 function renderKlassenList(){
   const el=$('klassenList');
   if(!data.klassen.length){el.innerHTML='<p class="empty">Keine Klassen.</p>';return;}
   el.innerHTML='<table><thead><tr><th>Klasse</th><th>Schüler/innen</th><th></th></tr></thead><tbody>'+
-    data.klassen.map(k=>`<tr><td><strong>${esc(k)}</strong></td><td>${data.schueler.filter(s=>inK(s,k)).length}</td><td><button class="btn btn-danger" onclick="deleteKlasse(${att(k)})">Löschen</button></td></tr>`).join('')+'</tbody></table>';
+    data.klassen.map(k=>`<tr><td><strong>${esc(k)}</strong></td><td>${data.schueler.filter(s=>inK(s,k)).length}</td><td style="white-space:nowrap"><button class="btn btn-secondary" onclick="renameKlasse(${att(k)})">Umbenennen</button> <button class="btn btn-danger" onclick="deleteKlasse(${att(k)})">Löschen</button></td></tr>`).join('')+'</tbody></table>';
 }
 function addFach(){
   const name=$('newFach').value.trim(), system=$('newFachSystem').value;
@@ -1258,6 +1280,7 @@ function openEditNote(id){
   const n=data.noten.find(n=>same(n.id,id));if(!n)return;
   $('editNoteIdx').value=id;$('editNoteWert').value=n.wert;$('editNoteArt').value=artVon(n);
   $('editNoteBezeichnung').value=n.bezeichnung||'';$('editNoteDatum').value=n.datum||'';
+  $('editNoteBemerkung').value=n.bemerkung||'';
   openModal('modalNote');
 }
 function saveNote(){
@@ -1265,7 +1288,15 @@ function saveNote(){
   const wert=parseFloat($('editNoteWert').value), err=pruefeWert(wert,n.system);if(err)return alert(err);
   n.wert=wert;n.art=$('editNoteArt').value;
   n.bezeichnung=$('editNoteBezeichnung').value.trim();n.datum=$('editNoteDatum').value;
+  const b=$('editNoteBemerkung').value.trim();if(b)n.bemerkung=b;else delete n.bemerkung;
   saveN();refreshAll();closeModal('modalNote');
+}
+function noteBemerkung(id){
+  const n=data.noten.find(x=>same(x.id,id));if(!n)return;
+  const t=prompt('Bemerkung zu dieser Note (leer lassen = keine Bemerkung):',n.bemerkung||'');
+  if(t===null)return;
+  if(t.trim())n.bemerkung=t.trim();else delete n.bemerkung;
+  saveN();renderStunde();toast(t.trim()?'Bemerkung gespeichert':'Bemerkung entfernt');
 }
 function renderNotenTable(){
   const fk=$('filterNotenKlasse').value, fs=$('filterNotenSchueler').value, ff=$('filterNotenFach').value;
@@ -1383,7 +1414,7 @@ function renderLeistung(){
   const sch=sortS(data.schueler.filter(s=>inK(s,k.klasse)));
   if(!sch.length){el.innerHTML='<div class="card"><p class="empty">In diesem Kurs sind noch keine Schüler/innen.</p></div>';return;}
   const sys=fachSystem(k.fach);
-  const chips=l=>l.length?l.map(n=>`<span class="note-chip ${gradeColor(n.wert,sys)}" title="${esc((n.bezeichnung||ARTEN[artVon(n)])+' · '+fmtD(n.datum))}">${n.wert}</span>`).join(''):'<span style="color:#c9c5be">–</span>';
+  const chips=l=>l.length?l.map(n=>`<span class="note-chip ${gradeColor(n.wert,sys)}${n.bemerkung?' hat-bem':''}" title="${esc((n.bezeichnung||ARTEN[artVon(n)])+' · '+fmtD(n.datum)+(n.bemerkung?'\nBemerkung: '+n.bemerkung:''))}">${n.wert}</span>`).join(''):'<span style="color:#c9c5be">–</span>';
   const rows=sch.map(s=>{const nn=kursNoten(s,k), f=kursFehl(s,k), c=st=>f.filter(a=>a.status===st).length, mdl=istMuendlich(s.id,k);
     const fz=f.length?[c('unent')?`<span class="badge badge-red">${c('unent')} unent.</span>`:'',c('ent')?`<span class="badge badge-yellow">${c('ent')} ent.</span>`:'',c('spaet')?`<span class="badge badge-purple">${c('spaet')}× spät</span>`:''].join(' '):'<span style="color:#c9c5be">–</span>';
     return `<tr class="${same(lsAuswahl,s.id)?'sel':''}" onclick="lsWaehle(${att(s.id)})"><td><strong>${esc(nameOf(s))}</strong></td>
@@ -1412,7 +1443,7 @@ function lsDetail(k){
   const andere=kursListe().filter(x=>inK(s,x.klasse)&&!(x.klasse===k.klasse&&x.fach===k.fach));
   const block=art=>{const l=nn.filter(n=>artVon(n)===art), a=berechneSchnitt(l);
     return `<div class="blk"><div class="blk-kopf"><span>${ARTEN[art]} (${l.length})</span><span class="${gradeColor(a,sys)}">${l.length?'Ø '+formatSchnitt(a):''}</span></div>
-      ${l.length?`<table><tbody>${l.map(n=>`<tr><td style="white-space:nowrap;width:1%">${fmtD(n.datum)}</td><td>${esc(notenText(n,art))}</td>
+      ${l.length?`<table><tbody>${l.map(n=>`<tr><td style="white-space:nowrap;width:1%">${fmtD(n.datum)}</td><td>${esc(notenText(n,art))}${n.bemerkung?`<div class="bem-txt">${esc(n.bemerkung)}</div>`:''}</td>
         <td style="text-align:right;width:1%" class="${gradeColor(n.wert,sys)}">${n.wert}</td>
         <td style="width:1%;white-space:nowrap"><button class="mini" title="Bearbeiten" onclick="openEditNote(${att(n.id)})">ändern</button><button class="mini del" title="Löschen" onclick="deleteNote(${att(n.id)})">×</button></td></tr>`).join('')}</tbody></table>`:'<p style="font-size:.82rem;color:#a19d97">noch keine Note</p>'}</div>`;};
   const lbl={unent:['unentschuldigt','badge-red'],ent:['entschuldigt','badge-yellow'],spaet:['zu spät','badge-purple']};
@@ -1589,7 +1620,7 @@ function setStStatus(sid,status){
     if(nn.length&&confirm('Für diese Stunde sind schon Noten eingetragen. Sollen sie gelöscht werden?'))data.noten=data.noten.filter(n=>!nn.includes(n));
   }
   findAnw(sid,k).status=status;saveN();saveS();
-  if(!istDa(status)&&same(stAuswahl,sid)&&stAutoWeiter)naechster(sid);
+  if(!istDa(status)&&same(stAuswahl,sid)&&stAutoWeiter)naechster(sid,'UB');
   renderStunde();
 }
 function stAnwKlick(sid){
@@ -1628,15 +1659,18 @@ function personUebersicht(s,k){
   </div>`;
 }
 function stWaehle(sid){stAuswahl=String(sid);renderStunde();}
-function naechster(vonSid){
+// Nach jeder eingetragenen Note (Beteiligung oder Hausaufgaben) geht es direkt zur nächsten anwesenden Person,
+// die für diese Notenart noch nichts hat.
+function naechster(vonSid,art){
+  art=art||'UB';
   const k=stK(), ord=reihenfolge(k.klasse), i=ord.indexOf(String(vonSid));
-  const offen=sid=>istDa(stStatus(sid,k))&&(!stNote(sid,k,'UB')||!stNote(sid,k,'HA'));
+  const offen=sid=>sid!==String(vonSid)&&istDa(stStatus(sid,k))&&!stNote(sid,k,art);
   const nxt=ord.slice(i+1).find(offen)||ord.slice(0,Math.max(i,0)).find(offen);
-  if(nxt)stAuswahl=nxt; else toast('Alle Anwesenden haben eine Note für Beteiligung und Hausaufgaben');
+  if(nxt)stAuswahl=nxt; else toast('Alle Anwesenden haben eine Note für '+ARTEN[art]);
 }
 function stKlick(sid,art,wert){
   if(!setStNote(sid,art,wert,true))return;
-  if(stAutoWeiter&&art!=='SO'){const k=stK();if(stNote(sid,k,'UB')&&stNote(sid,k,'HA'))naechster(sid);}
+  if(stAutoWeiter&&art!=='SO'&&stNote(sid,stK(),art))naechster(sid,art);
   renderStunde();
 }
 function schritt(d){
@@ -1669,7 +1703,7 @@ function karte(s,k){
   const nt=art=>{const n=stNote(s.id,k,art);return `<i class="${art.toLowerCase()}${n?' set':''}">${ART_KURZ[art]} ${n?n.wert:'–'}</i>`;};
   const fertig=da&&stNote(s.id,k,'UB')&&stNote(s.id,k,'HA');
   const lbl={ent:'entschuldigt',unent:'unentschuldigt',spaet:'zu spät'}[st]||'';
-  return `<div class="sk ${st}${same(stAuswahl,s.id)?' sel':''}${fertig?' fertig':''}" onclick="${stModus==='anw'?'stAnwKlick':'stWaehle'}(${att(s.id)})">
+  return `<div class="sk ${st}${same(stAuswahl,s.id)?' sel':''}${fertig?' fertig':''}" data-sid="${esc(s.id)}" onclick="${stModus==='anw'?'stAnwKlick':'stWaehle'}(${att(s.id)})">
     <b>${esc(s.vorname)}</b><span class="nn">${esc(s.nachname)}</span>
     ${da?`<div class="nt">${nt('UB')}${nt('HA')}${stNote(s.id,k,'SO')?nt('SO'):''}</div>`:''}${lbl?`<span class="st-lbl">${lbl}</span>`:''}</div>`;
 }
@@ -1683,17 +1717,33 @@ function renderStSitz(k){
     <div class="tafel">Tafel</div>
     ${ohne.length?`<div class="st-ohne"><h4>Ohne Sitzplatz (${ohne.length}) – unter „Sitzplan bearbeiten“ einen Platz zuweisen</h4><div class="st-grid">${ohne.map(s=>karte(s,k)).join('')}</div></div>`:''}
   </div>${stModus==='anw'?anwPanel(k):panel(k)}</div>`;
+  if(stModus==='sitz')zeigeUbPop(k);
+}
+// Punkte für die Unterrichtsbeteiligung direkt unter der ausgewählten Person
+function zeigeUbPop(k){
+  const s=stAuswahl?schuelerById(stAuswahl):null;
+  if(!s||!inK(s,k.klasse)||!istDa(stStatus(s.id,k)))return;
+  const karteEl=[...document.querySelectorAll('#stInhalt .st-plan .sk')].find(e=>e.dataset.sid===String(s.id));
+  const plan=document.querySelector('#stInhalt .st-plan');if(!karteEl||!plan)return;
+  const sys=fachSystem(k.fach), n=stNote(s.id,k,'UB');
+  const pop=document.createElement('div');pop.className='np-pop no-print';
+  pop.innerHTML=`<div class="kopf"><span>UB · ${esc(s.vorname)}${n?' · '+n.wert:''}</span><button title="schließen" onclick="stAuswahl=null;renderStunde()">×</button></div>
+    <div class="np ub${sys==='1-6'?' s6':''}">${notenWerte(sys).map(v=>`<button class="${n&&n.wert===v?'on':''}" onclick="stKlick(${att(s.id)},'UB',${v})">${v}</button>`).join('')}</div>`;
+  plan.appendChild(pop);
+  const pr=plan.getBoundingClientRect(), kr=karteEl.getBoundingClientRect();
+  let left=kr.left-pr.left;left=Math.max(4,Math.min(left,pr.width-pop.offsetWidth-4));
+  pop.style.left=left+'px';pop.style.top=(kr.bottom-pr.top+4)+'px';
 }
 function panel(k){
   const s=stAuswahl?schuelerById(stAuswahl):null;
   if(!s||!inK(s,k.klasse))return `<div class="st-panel"><h3>Schnellbewertung</h3><p class="sub">${esc(k.fach)} · ${fmtD(k.datum)} · ${esc(k.block)}. Doppelstunde</p>
-    <p style="font-size:.88rem;margin-bottom:.6rem;">Klicke auf eine Person im Sitzplan. Sobald Beteiligung und Hausaufgaben eingetragen sind, springt die Auswahl automatisch zur nächsten anwesenden Person.</p>
+    <p style="font-size:.88rem;margin-bottom:.6rem;">Klicke auf eine Person im Sitzplan. Direkt darunter erscheinen die Punkte für die Unterrichtsbeteiligung. Nach jeder Note springt die Auswahl automatisch zur nächsten anwesenden Person.</p>
     <p style="font-size:.88rem;margin-bottom:1rem;">Ein zweiter Klick auf dieselbe Note löscht sie wieder.</p>
     <button class="btn btn-primary" onclick="schritt(0)">Mit der ersten Person beginnen</button></div>`;
   const sys=fachSystem(k.fach), werte=notenWerte(sys), st=stStatus(s.id,k), da=istDa(st);
   const reihe=art=>{const n=stNote(s.id,k,art);
-    return `<div class="np-block"><div class="lbl"><span>${ARTEN[art]}${art==='SO'&&n?' · '+esc(n.bezeichnung):''}</span>${n?'<b>'+n.wert+'</b>':''}</div>
-      <div class="np ${art.toLowerCase()}${sys==='1-6'?' s6':''}">${werte.map(v=>`<button class="${n&&n.wert===v?'on':''}" onclick="stKlick(${att(s.id)},'${art}',${v})">${v}</button>`).join('')}</div></div>`;};
+    return `<div class="np-block"><div class="lbl"><span>${ARTEN[art]}${art==='SO'&&n?' · '+esc(n.bezeichnung):''}</span><span>${n?`<button class="bem-link" onclick="noteBemerkung(${att(n.id)})">${n.bemerkung?'Bemerkung ändern':'+ Bemerkung'}</button> <b>${n.wert}</b>`:''}</span></div>
+      <div class="np ${art.toLowerCase()}${sys==='1-6'?' s6':''}">${werte.map(v=>`<button class="${n&&n.wert===v?'on':''}" onclick="stKlick(${att(s.id)},'${art}',${v})">${v}</button>`).join('')}</div>${n&&n.bemerkung?`<div class="bem-txt">${esc(n.bemerkung)}</div>`:''}</div>`;};
   return `<div class="st-panel">
     <h3>${esc(s.vorname)} ${esc(s.nachname)}</h3><p class="sub">${esc(k.fach)} · ${fmtD(k.datum)} · ${esc(k.block)}. Doppelstunde · ${sys==='1-6'?'Noten 1–6':'Punkte 0–15'}</p>
     <div class="anw4">${['an','spaet','ent','unent'].map(c=>`<button class="anw-btn ${st===c?c:''}" onclick="setStStatus(${att(s.id)},'${c}')">${STATUS_LABEL[c]}</button>`).join('')}</div>
