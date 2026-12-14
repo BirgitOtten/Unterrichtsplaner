@@ -1593,7 +1593,7 @@ function setStStatus(sid,status){
   renderStunde();
 }
 function stAnwKlick(sid){
-  const reihe=['an','unent','ent','spaet'], k=stK();
+  const reihe=['an','ent','spaet','unent'], k=stK();
   setStStatus(sid,reihe[(reihe.indexOf(stStatus(sid,k))+1)%reihe.length]);
 }
 function anwBestaetigen(){
@@ -1604,10 +1604,10 @@ function anwPanel(k){
   const sch=sortS(data.schueler.filter(s=>inK(s,k.klasse)));
   const fehlt=sch.filter(s=>stStatus(s.id,k)!=='an');
   const erfasst=sch.some(s=>findAnw(s.id,k));
-  const lbl={unent:['fehlt','badge-red'],ent:['entschuldigt','badge-yellow'],spaet:['zu spät','badge-purple']};
+  const lbl={unent:['unentschuldigt','badge-red'],ent:['entschuldigt','badge-yellow'],spaet:['zu spät','badge-purple']};
   return `<div class="st-panel" style="border-top-color:var(--green)"><h3>Anwesenheit</h3><p class="sub">${esc(kursLabel(k.klasse,k.fach))} · ${fmtD(k.datum)} · ${esc(k.block)}. Doppelstunde</p>
     <p style="font-size:.88rem;margin-bottom:.5rem;">Klicke nur auf die Schüler/innen, die <b>nicht</b> da sind. Jeder weitere Klick schaltet um:</p>
-    <p style="font-size:.84rem;margin-bottom:1rem;"><span class="badge badge-red">fehlt</span> → <span class="badge badge-yellow">entschuldigt</span> → <span class="badge badge-purple">zu spät</span> → anwesend</p>
+    <p style="font-size:.84rem;margin-bottom:1rem;"><span class="badge badge-yellow">entschuldigt</span> → <span class="badge badge-purple">zu spät</span> → <span class="badge badge-red">unentschuldigt</span> → anwesend</p>
     <div style="margin-bottom:1rem;">${fehlt.length?fehlt.map(s=>`<div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--line);font-size:.9rem;"><span>${esc(nameOf(s))}</span><span class="badge ${lbl[stStatus(s.id,k)][1]}">${lbl[stStatus(s.id,k)][0]}</span></div>`).join(''):'<p style="font-size:.88rem;color:var(--muted)">Alle anwesend.</p>'}</div>
     <button class="btn btn-success" style="width:100%" onclick="anwBestaetigen()">${erfasst?'Fertig – weiter zum Bewerten':'Alle übrigen anwesend – weiter zum Bewerten'}</button>
   </div>`;
@@ -1991,7 +1991,7 @@ function renderSbPlan(){
           ${e&&e.ha?`<div style="font-size:.8rem;margin-top:.35rem"><b>HA aufgegeben:</b> ${esc(e.ha)}</div>`:''}
           ${spData.hausaufgaben.filter(h=>h.klasse===z.klasse&&h.fach===z.fach&&h.faellig===dt).map(h=>`<div style="font-size:.8rem;margin-top:.35rem;color:#a8481a"><b>HA fällig:</b> ${esc(h.text)}</div>`).join('')}</div>
         <div><label>Geplante Inhalte</label><textarea placeholder="Was ist geplant?" onchange="sbInline(${a},'geplant',this.value)">${esc(e?e.geplant||'':'')}</textarea></div>
-        <div><label>Tatsächliche Inhalte</label><textarea placeholder="Was wurde gemacht?" onchange="sbInline(${a},'tatsaechlich',this.value)">${esc(e?e.tatsaechlich||'':'')}</textarea></div>
+        <div><label style="display:flex;justify-content:space-between;align-items:center">Tatsächliche Inhalte ${g?`<button class="btn btn-secondary btn-sm" style="font-size:.72rem;padding:.1rem .5rem" onclick="sbUebernehmen(${a})">Geplantes übernehmen</button>`:''}</label><textarea placeholder="Was wurde gemacht?" onchange="sbInline(${a},'tatsaechlich',this.value)">${esc(e?e.tatsaechlich||'':'')}</textarea></div>
         <div style="padding-top:1rem"><button class="btn btn-secondary btn-sm" title="Hausaufgabe, Bemerkung …" onclick="sbMehr(${a})">Mehr …</button></div>
       </div>`;
     });
@@ -2028,7 +2028,7 @@ function renderStInfo(){
   const vorschlag=(h&&h.faellig)||naechsteStunde(k.klasse,k.fach,k.datum);
   el.innerHTML=`<div class="card st-info">
     <div class="feld"><label>Geplante Inhalte</label><textarea placeholder="Was ist für diese Stunde geplant?" onchange="stSbFeld('geplant',this.value)">${esc(e?e.geplant||'':'')}</textarea></div>
-    <div class="feld"><label>Tatsächliche Inhalte</label><textarea placeholder="Was wurde gemacht?" onchange="stSbFeld('tatsaechlich',this.value)">${esc(e?e.tatsaechlich||'':'')}</textarea></div>
+    <div class="feld"><label style="display:flex;justify-content:space-between;align-items:center">Tatsächliche Inhalte ${e&&e.geplant&&e.geplant.trim()?'<button class="btn btn-secondary btn-sm" style="font-weight:500" onclick="stUebernehmen()">Geplantes übernehmen</button>':''}</label><textarea placeholder="Was wurde gemacht?" onchange="stSbFeld('tatsaechlich',this.value)">${esc(e?e.tatsaechlich||'':'')}</textarea></div>
     <div class="feld"><label>Hausaufgaben</label>
       ${faellig.map(x=>`<div class="faellig"><b>Heute fällig:</b> ${esc(x.text)}</div>`).join('')}
       <input type="text" id="stHAText" placeholder="Neue Hausaufgabe aufgeben …" value="${esc(e?e.ha||'':'')}" onchange="stHA()">
@@ -2036,6 +2036,17 @@ function renderStInfo(){
     </div>
   </div>`;
 }
+function uebernehmeGeplant(e){
+  if(!e||!e.geplant||!e.geplant.trim())return false;
+  if(e.tatsaechlich&&e.tatsaechlich.trim()){
+    if(e.tatsaechlich.includes(e.geplant.trim()))return false;
+    if(!confirm('Bei „Tatsächliche Inhalte“ steht schon etwas. Geplantes darunter anfügen?'))return false;
+    e.tatsaechlich=e.tatsaechlich.trim()+'\n'+e.geplant.trim();
+  } else e.tatsaechlich=e.geplant.trim();
+  saveS();toast('Geplantes übernommen – du kannst es jetzt noch anpassen');return true;
+}
+function stUebernehmen(){if(uebernehmeGeplant(stSbEintrag(false)))renderStInfo();}
+function sbUebernehmen(klasse,fach,datum,block){if(uebernehmeGeplant(sbEintrag(klasse,fach,datum,block)))renderSbPlan();}
 function stSbFeld(feld,wert){
   const e=stSbEintrag(!!wert.trim());if(!e)return;
   e[feld]=wert;saveS();toast('Gespeichert');
@@ -2241,13 +2252,11 @@ async function verbinde(h){
   if(datei&&(datei.notenApp||datei.spApp)){
     const gleich=JSON.stringify([data,spData])===JSON.stringify([datei.notenApp,datei.spApp]);
     const lok=getMeta().geaendert||'', dat=datei.geaendert||'';
-    let nimmDatei=true;
-    if(!gleich&&hatLokaleDaten()&&lok>dat){
-      nimmDatei=(await abgleichFrage(zaehle(data,spData),lok,zaehle(datei.notenApp,datei.spApp),dat))==='datei';
-    }
+    // Automatisch: der neuere Stand gilt. Vor jedem Überschreiben wird der andere Stand gesichert.
+    const nimmDatei=gleich||!(hatLokaleDaten()&&lok>dat);
     if(nimmDatei){if(!gleich)await sichereVorUeberschreiben();uebernehme(datei);if(!gleich)toast('Daten aus dem Ordner geladen');}
     else{try{const sd=await dirHandle.getDirectoryHandle('Sicherungen',{create:true});const d=new Date();const fh=await sd.getFileHandle('ordnerstand_'+isoLocal(d)+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'.json',{create:true});const w=await fh.createWritable();await w.write(JSON.stringify(datei));await w.close();}catch(e){}
-      lastRev=datei.rev||null;await schreibeDatei(true);toast('Browserdaten in den Ordner gespeichert');}
+      lastRev=datei.rev||null;if(!gleich){await schreibeDatei(true);toast('Neuerer Stand aus diesem Browser gespeichert');}}
   } else {
     lastRev=null;await schreibeDatei(true);toast('Datendatei im Ordner angelegt');
   }
