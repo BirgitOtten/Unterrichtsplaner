@@ -222,6 +222,23 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
 .ls-add{display:grid;grid-template-columns:1.3fr .7fr 1fr;gap:.4rem;margin-top:.5rem;}
 .ls-add input,.ls-add select,.ls-detail textarea{padding:.4rem .5rem;border:1px solid #d3d0ca;border-radius:4px;font:inherit;font-size:.85rem;width:100%;background:#fff;}
 .ls-detail textarea{min-height:70px;resize:vertical;}
+#nbOverlay{display:none;position:fixed;inset:0;z-index:150;background:var(--bg);overflow-y:auto;}
+#nbOverlay.open{display:block;}
+.nb-leiste{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.nb-leiste-in{max-width:1100px;margin:0 auto;padding:.7rem 1.2rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;}
+.nb-leiste-in .nb-kurs{font-size:.85rem;color:var(--muted);margin-right:auto;}
+.nb-leiste-in .nb-pos{font-size:.85rem;color:var(--muted);min-width:5.5rem;text-align:center;}
+.nb-seite{max-width:1100px;margin:0 auto;padding:1.4rem 1.2rem 3rem;}
+.nb-kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem;}
+.nb-kopf h2{font-size:1.7rem;font-weight:600;margin:0;}
+.nb-kopf .sub{color:var(--muted);font-size:.9rem;}
+.nb-raster{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.nb-raster>.card{margin:0;padding:1rem 1.1rem;}
+.nb-schnitt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;text-align:center;font-size:.82rem;color:var(--muted);background:#fff;border:1px solid var(--line);border-top:4px solid var(--purple);border-radius:6px;padding:.9rem;margin-bottom:1rem;}
+.nb-schnitt b{color:var(--ink);}
+.nb-schnitt .w{font-size:1.4rem;font-weight:600;}
+@media(max-width:800px){.nb-raster{grid-template-columns:1fr;}}
+@media print{#nbOverlay{display:none!important;}}
 .sbp-tag{margin-bottom:1.3rem;}
 .sbp-tag h3{font-size:1rem;font-weight:600;margin-bottom:.5rem;padding-bottom:.3rem;border-bottom:2px solid var(--ink);display:flex;gap:.6rem;align-items:baseline;}
 .sbp-tag h3 span{font-weight:400;font-size:.85rem;color:var(--muted);}
@@ -462,6 +479,7 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
       <div class="form-group"><label>Fach</label><select id="lsFach" onchange="lsAuswahl=null;renderLeistung()"></select></div>
       <button class="btn btn-primary" onclick="klausurOeffnen(null)">Klausur eintragen</button>
       <button class="btn btn-secondary" onclick="belegungOeffnen()">Schriftlich / mündlich</button>
+      <button class="btn btn-secondary" onclick="nbStart()">Notenbesprechung</button>
       <button class="btn btn-secondary" onclick="window.print()">Drucken</button>
     </div>
     <div id="lsKlausuren" style="margin-top:.7rem"></div>
@@ -742,7 +760,7 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
       <select id="editNoteArt"><option value="UB">Unterrichtsbeteiligung</option><option value="HA">Hausaufgaben</option><option value="SO">Sonstiges</option><option value="KL">Klausur</option></select></div>
     <div class="form-group" style="margin-bottom:.7rem;"><label>Bezeichnung</label><input type="text" id="editNoteBezeichnung"></div>
     <div class="form-group" style="margin-bottom:.7rem;"><label>Datum</label><input type="date" id="editNoteDatum"></div>
-    <div class="form-group"><label>Bemerkung (nur für dich)</label><textarea id="editNoteBemerkung" rows="3" placeholder="z. B. sehr gute Beiträge zum Wechselkurs"></textarea></div>
+    <div class="form-group" id="editNoteBemGruppe"><label>Bemerkung (nur für dich)</label><textarea id="editNoteBemerkung" rows="3" placeholder="z. B. sehr gute Beiträge zum Wechselkurs"></textarea></div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('modalNote')">Abbrechen</button>
       <button class="btn btn-primary" onclick="saveNote()">Speichern</button>
@@ -852,7 +870,7 @@ function showSection(id,btn){
 function refreshAll(){
   updateSelects();
   renderDashboard();renderStundenplan();renderStundenbuch();renderHausaufgaben();renderStatistik();
-  renderKlassenList();renderFaecherList();renderSchuelerTable();renderNotenTable();renderUebersicht();renderStunde();renderLeistung();
+  renderKlassenList();renderFaecherList();renderSchuelerTable();renderNotenTable();renderUebersicht();renderStunde();renderLeistung();renderNb();
 }
 
 // ===================== AUSWAHLLISTEN =====================
@@ -1284,6 +1302,7 @@ function openEditNote(id){
   $('editNoteIdx').value=id;$('editNoteWert').value=n.wert;$('editNoteArt').value=artVon(n);
   $('editNoteBezeichnung').value=n.bezeichnung||'';$('editNoteDatum').value=n.datum||'';
   $('editNoteBemerkung').value=n.bemerkung||'';
+  $('editNoteBemGruppe').style.display=nbOffen()?'none':'';
   openModal('modalNote');
 }
 function saveNote(){
@@ -1452,7 +1471,7 @@ function lsDetail(k){
   const lbl={unent:['unentschuldigt','badge-red'],ent:['entschuldigt','badge-yellow'],spaet:['zu spät','badge-purple']};
   const bem=data.bemerkungen[s.id+'|'+k.klasse+'|'+k.fach]||'';
   return `<div class="st-panel ls-detail">
-    <h3>${esc(s.vorname)} ${esc(s.nachname)}</h3>
+    <h3 style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">${esc(s.vorname)} ${esc(s.nachname)}<button class="btn btn-primary btn-sm no-print" onclick="nbStart(${att(s.id)})">Notenbesprechung</button></h3>
     <p class="sub">${esc(kursLabel(k.klasse,k.fach))} · ${sys==='1-6'?'Noten 1–6':'Punkte 0–15'}${andere.length?'<br>Außerdem bei dir: '+andere.map(x=>esc(kursLabel(x.klasse,x.fach))).join(', '):''}</p>
     <div class="blk"><div class="seg" style="width:100%"><button style="flex:1" class="${istMuendlich(s.id,k)?'':'on'}" onclick="setBelegung(${att(s.id)},lsK(),false);renderLeistung()">schriftlich (mit Klausuren)</button><button style="flex:1" class="${istMuendlich(s.id,k)?'on':''}" onclick="setBelegung(${att(s.id)},lsK(),true);renderLeistung()">nur mündlich</button></div></div>
     ${(g=>g.muendlich?`<div class="blk" style="background:var(--soft);border-radius:6px;padding:.7rem .8rem;text-align:center;font-size:.78rem;color:var(--muted)">Nur mündlich – Gesamt = sonstige Mitarbeit (100 %)<div class="${gradeColor(g.ges,sys)}" style="font-size:1.3rem">${formatSchnitt(g.ges)}</div></div>`:`<div class="blk" style="background:var(--soft);border-radius:6px;padding:.7rem .8rem">
@@ -1487,6 +1506,80 @@ function lsFehlSetzen(datum,block,status){
   a.status=status;saveS();renderLeistung();
 }
 function lsBemerkung(t){const k=lsK();const key=lsAuswahl+'|'+k.klasse+'|'+k.fach;if(t.trim())data.bemerkungen[key]=t;else delete data.bemerkungen[key];saveN();toast('Bemerkung gespeichert');}
+
+// ===================== NOTENBESPRECHUNG (eine Person, ohne die anderen) =====================
+// Zeigt nur die ausgewählte Person – Bemerkungen bleiben ausgeblendet, Durchschnitte erst auf Klick.
+let nbSchnitt=false;
+function nbOffen(){const o=$('nbOverlay');return !!o&&o.classList.contains('open');}
+function nbListe(){const k=lsK();return sortS(data.schueler.filter(s=>inK(s,k.klasse)));}
+function nbStart(sid){
+  const k=lsK();if(!k.klasse||!k.fach)return alert('Bitte zuerst einen Kurs wählen.');
+  const l=nbListe();if(!l.length)return alert('In diesem Kurs sind noch keine Schüler/innen.');
+  const wahl=sid!=null?sid:lsAuswahl;
+  lsAuswahl=String((wahl!=null&&l.some(s=>same(s.id,wahl)))?wahl:l[0].id);
+  nbSchnitt=false;$('nbOverlay').classList.add('open');document.body.style.overflow='hidden';renderNb();
+}
+function nbSchliessen(){$('nbOverlay').classList.remove('open');document.body.style.overflow='';renderLeistung();}
+function nbSchritt(r){
+  const l=nbListe(), i=l.findIndex(s=>same(s.id,lsAuswahl));if(i<0)return;
+  const j=i+r;if(j<0||j>=l.length)return;
+  lsAuswahl=String(l[j].id);nbSchnitt=false;renderNb();$('nbOverlay').scrollTop=0;
+}
+function nbSchnittUmschalten(){nbSchnitt=!nbSchnitt;renderNb();}
+function nbFehl(datum,block,status){lsFehlSetzen(datum,block,status);renderNb();}
+function nbBelegung(m){setBelegung(lsAuswahl,lsK(),m);renderNb();}
+function nbNoteAdd(){
+  const k=lsK(), s=schuelerById(lsAuswahl);if(!s)return;
+  const art=$('nbArt').value, wert=parseFloat($('nbWert').value), datum=$('nbDatum').value;
+  const err=pruefeWert(wert,fachSystem(k.fach));if(err)return alert(err);
+  if(!datum)return alert('Bitte ein Datum wählen.');
+  data.noten.push({id:newId(),schuelerId:s.id,schuelerName:nameOf(s),klasse:k.klasse,fach:k.fach,system:fachSystem(k.fach),wert,gewichtung:1,art,bezeichnung:$('nbBez').value.trim()||ARTEN[art],datum,block:''});
+  saveN();renderLeistung();renderNb();toast('Note eingetragen');
+}
+function renderNb(){
+  const el=$('nbOverlay');if(!el||!nbOffen())return;
+  const k=lsK(), l=nbListe(), i=l.findIndex(s=>same(s.id,lsAuswahl)), s=l[i];
+  if(!s){nbSchliessen();return;}
+  const sys=fachSystem(k.fach), nn=kursNoten(s,k), f=kursFehl(s,k), c=st=>f.filter(a=>a.status===st).length, mdl=istMuendlich(s.id,k);
+  const block=art=>{const nl=nn.filter(n=>artVon(n)===art), a=berechneSchnitt(nl);
+    return `<div class="card blk"><div class="blk-kopf"><span>${ARTEN[art]} (${nl.length})</span><span class="${gradeColor(a,sys)}">${nbSchnitt&&nl.length?'Ø '+formatSchnitt(a):''}</span></div>
+      ${nl.length?`<table><tbody>${nl.map(n=>`<tr><td style="white-space:nowrap;width:1%">${fmtD(n.datum)}</td><td>${esc(notenText(n,art))}</td>
+        <td style="text-align:right;width:1%;font-weight:600" class="${gradeColor(n.wert,sys)}">${n.wert}</td>
+        <td style="width:1%;white-space:nowrap"><button class="mini" title="Bearbeiten" onclick="openEditNote(${att(n.id)})">ändern</button><button class="mini del" title="Löschen" onclick="deleteNote(${att(n.id)})">×</button></td></tr>`).join('')}</tbody></table>`:'<p style="font-size:.82rem;color:#a19d97">noch keine Note</p>'}</div>`;};
+  const g=gesamtNote(nn,mdl);
+  const schnitt=!nbSchnitt?'':(g.muendlich
+    ?`<div class="nb-schnitt" style="grid-template-columns:1fr"><div><b>Gesamt</b> (nur mündlich – sonstige Mitarbeit 100 %)<div class="w ${gradeColor(g.ges,sys)}">${formatSchnitt(g.ges)}</div></div></div>`
+    :`<div class="nb-schnitt"><div>Klausuren (50 %)<div class="w ${gradeColor(g.kl,sys)}">${formatSchnitt(g.kl)}</div></div><div>Sonstige Mitarbeit (50 %)<div class="w ${gradeColor(g.so,sys)}">${formatSchnitt(g.so)}</div></div><div><b>Gesamt</b><div class="w ${gradeColor(g.ges,sys)}">${formatSchnitt(g.ges)}</div></div></div>`);
+  const fehl=`<div class="card blk"><div class="blk-kopf"><span>Fehlzeiten</span><span style="font-weight:400;font-size:.8rem;color:var(--muted)">${c('unent')} unent. · ${c('ent')} ent. · ${c('spaet')}× spät</span></div>
+      ${f.length?`<table><tbody>${f.map(a=>`<tr><td style="white-space:nowrap">${fmtD(a.datum)}</td><td style="color:var(--muted)">${esc(a.block)}. DS</td>
+        <td style="text-align:right"><select style="padding:.2rem;border:1px solid #d3d0ca;border-radius:4px;font:inherit;font-size:.8rem" onchange="nbFehl(${att(a.datum)},${att(String(a.block))},this.value)">${[['unent','unentschuldigt'],['ent','entschuldigt'],['spaet','zu spät'],['an','war doch da']].map(([x,t])=>`<option value="${x}"${a.status===x?' selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`:'<p style="font-size:.82rem;color:#a19d97">keine Fehlzeiten</p>'}</div>`;
+  const neu=`<div class="card blk"><div class="blk-kopf"><span>Note nachtragen</span></div>
+      <div class="ls-add"><select id="nbArt"><option value="UB">Beteiligung</option><option value="HA">Hausaufgaben</option><option value="SO">Sonstiges</option><option value="KL">Klausur</option></select>
+        <input type="number" id="nbWert" placeholder="Note" min="${sys==='1-6'?1:0}" max="${sys==='1-6'?6:15}">
+        <input type="date" id="nbDatum" value="${heute()}"></div>
+      <div class="ls-add" style="grid-template-columns:1fr auto"><input type="text" id="nbBez" placeholder="Bezeichnung (optional, z. B. Präsentation)"><button class="btn btn-success btn-sm" onclick="nbNoteAdd()">Eintragen</button></div>
+      <div class="seg" style="width:100%;margin-top:.7rem"><button style="flex:1" class="${mdl?'':'on'}" onclick="nbBelegung(false)">schriftlich (mit Klausuren)</button><button style="flex:1" class="${mdl?'on':''}" onclick="nbBelegung(true)">nur mündlich</button></div></div>`;
+  el.innerHTML=`<div class="nb-leiste"><div class="nb-leiste-in">
+      <span class="nb-kurs">Notenbesprechung · ${esc(kursLabel(k.klasse,k.fach))}</span>
+      <button class="btn btn-secondary btn-sm" onclick="nbSchritt(-1)"${i<=0?' disabled':''}>← Zurück</button>
+      <span class="nb-pos">${i+1} von ${l.length}</span>
+      <button class="btn btn-primary btn-sm" onclick="nbSchritt(1)"${i>=l.length-1?' disabled':''}>Weiter →</button>
+      <button class="btn btn-secondary btn-sm" onclick="nbSchliessen()" style="margin-left:.6rem">Beenden</button></div></div>
+    <div class="nb-seite ls-detail">
+      <div class="nb-kopf"><div><h2>${esc(s.vorname)} ${esc(s.nachname)}</h2><div class="sub">${esc(kursLabel(k.klasse,k.fach))} · ${sys==='1-6'?'Noten 1–6':'Punkte 0–15'}${mdl?' · nur mündlich':''}</div></div>
+        <button class="btn ${nbSchnitt?'btn-secondary':'btn-primary'}" onclick="nbSchnittUmschalten()">${nbSchnitt?'Durchschnitte ausblenden':'Durchschnitte anzeigen'}</button></div>
+      ${schnitt}
+      <div class="nb-raster">
+        ${mdl&&!nn.some(n=>artVon(n)==='KL')?'':block('KL')}${block('UB')}${block('HA')}${block('SO')}
+        ${fehl}${neu}
+      </div>
+    </div>`;
+}
+document.addEventListener('keydown',e=>{
+  if(!nbOffen()||document.querySelector('.modal-overlay.open'))return;
+  const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
+  if(e.key==='ArrowRight')nbSchritt(1);else if(e.key==='ArrowLeft')nbSchritt(-1);
+});
 
 // ===================== KLAUSUREN =====================
 // Zeugnisvorbereitung: 50 % Klausuren, 50 % sonstige Mitarbeit (alle übrigen Noten, jede Note zählt gleich)
@@ -2385,4 +2478,5 @@ refreshAll();
 showSection('stundenplan',document.querySelector('nav button[data-sec="stundenplan"]'));
 startSync();
 </script>
+<div id="nbOverlay" role="dialog" aria-label="Notenbesprechung"></div>
 </body></html>
