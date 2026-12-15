@@ -288,6 +288,12 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
 .ul-btn{display:inline-block;font-size:.74rem;padding:.12rem .45rem;border-radius:var(--radius);text-decoration:none;color:#fff;white-space:nowrap;}
 .ul-btn.verlauf{background:var(--purple);} .ul-btn.ab{background:var(--blue);} .ul-btn.loesung{background:var(--green);}
 .ul-btn:hover{opacity:.85;}
+.st-side{position:sticky;top:60px;display:grid;gap:1rem;align-content:start;}
+.st-side .st-panel{position:static;}
+.st-ul .st-ul-gr{margin-bottom:.8rem;}
+.st-ul .st-ul-lbl{font-size:.8rem;color:var(--muted);margin-bottom:.25rem;}
+.st-ul .ul-btns{margin-top:0;gap:.4rem;}
+.st-ul .ul-btn{font-size:.86rem;padding:.35rem .7rem;}
 </style>
 </head>
 <body>
@@ -1033,6 +1039,16 @@ function ulAdd(art){
   sbUL.push({art,name,url});renderSBUnterlagen();
 }
 function ulDel(i){sbUL.splice(i,1);renderSBUnterlagen();}
+// Unterlagen in der Stundenansicht (unter Anwesenheit bzw. Schnellbewertung)
+function stUnterlagenPanel(k){
+  const e=sbEintrag(k.klasse,k.fach,k.datum,k.block);
+  const list=(e&&Array.isArray(e.unterlagen)?e.unterlagen:[]).filter(u=>ulOk(u.url));
+  const gruppen=UL_ARTEN.map(([key,l])=>{const x=list.filter(u=>u.art===key);
+    return x.length?`<div class="st-ul-gr"><div class="st-ul-lbl">${l}</div><div class="ul-btns">${x.map(u=>`<a class="ul-btn ${key}" href="${esc(u.url)}" target="_blank" rel="noopener">${esc(u.name||l)}</a>`).join('')}</div></div>`:'';}).join('');
+  const knopf=e?`<button class="btn btn-secondary btn-sm" onclick="editSBEntry(${att(e.id)})">${list.length?'Unterlagen bearbeiten':'Unterlagen hinzufügen'}</button>`
+    :`<button class="btn btn-secondary btn-sm" onclick="fillSB(${att({klasse:k.klasse,fach:k.fach,datum:k.datum,block:String(k.block)})},'Neuer Eintrag')">Unterlagen hinzufügen</button>`;
+  return `<div class="st-panel st-ul" style="border-top-color:var(--purple)"><h3>Unterlagen</h3><p class="sub">Verlaufsplan, Arbeitsblätter und Lösungen aus OneDrive</p>${gruppen||'<p style="font-size:.88rem;color:var(--muted);margin-bottom:.8rem;">Für diese Stunde sind noch keine Unterlagen hinterlegt.</p>'}${knopf}</div>`;
+}
 
 // ===================== STUNDENBUCH =====================
 function fillSB(e,title){
@@ -1058,7 +1074,7 @@ function saveSBEntry(){
   const haNeu=v.ha&&(!e||e.ha!==v.ha);
   if(e)Object.assign(e,v); else spData.stundenbuch.push({id:newId(),...v});
   if(haNeu)spData.hausaufgaben.push({id:'ha'+newId(),klasse:v.klasse,fach:v.fach,datum:v.datum,faellig:$('sbHAFaellig').value,text:v.ha,erledigt:false});
-  saveS();closeModal('modalSB');renderStundenbuch();renderHausaufgaben();renderDashboard();
+  saveS();closeModal('modalSB');renderStundenbuch();renderHausaufgaben();renderDashboard();if(typeof renderStunde==='function')renderStunde();
 }
 function renderStundenbuch(){
   // Die Stundenübersicht zeigt immer genau einen Kurs – ohne Auswahl den ersten
@@ -1855,7 +1871,7 @@ function renderStSitz(k){
     <div class="pult-reihe ${p.pult||'rechts'}" style="--sp:${p.spalten}"><div class="pult">Lehrerpult</div></div>
     <div class="tafel">Tafel</div>
     ${ohne.length?`<div class="st-ohne"><h4>Ohne Sitzplatz (${ohne.length}) – unter „Sitzplan bearbeiten“ einen Platz zuweisen</h4><div class="st-grid">${ohne.map(s=>karte(s,k)).join('')}</div></div>`:''}
-  </div>${stModus==='anw'?anwPanel(k):panel(k)}</div>`;
+  </div><div class="st-side">${stModus==='anw'?anwPanel(k):panel(k)}${stUnterlagenPanel(k)}</div></div>`;
   if(stModus==='sitz')zeigeUbPop(k);
 }
 // Punkte für die Unterrichtsbeteiligung direkt unter der ausgewählten Person
