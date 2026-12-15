@@ -272,6 +272,22 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
   .print-head .logo{height:32px;}
   .sp-cell,.stripe i,.badge,.c0,.c1,.c2,.c3,.c4,.c5,.c6,.c7,.c8,.c9{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 }
+
+/* Unterlagen (OneDrive-Links) im Stundenbuch */
+.ul-row{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;padding:.35rem 0;border-bottom:1px solid var(--line);}
+.ul-row:last-child{border-bottom:0;}
+.ul-lbl{width:120px;font-size:.84rem;font-weight:500;}
+.ul-list{display:flex;flex-wrap:wrap;gap:.35rem;flex:1;min-width:0;}
+.ul-leer{font-size:.84rem;color:var(--muted);}
+.ul-chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:var(--radius);background:var(--soft);font-size:.82rem;}
+.ul-chip a{padding:.2rem .5rem;color:var(--blue-d);text-decoration:none;}
+.ul-chip a:hover{text-decoration:underline;}
+.ul-chip button{border:0;background:none;cursor:pointer;color:var(--muted);padding:.1rem .45rem;font-size:.95rem;}
+.ul-chip button:hover{color:var(--red);}
+.ul-btns{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.35rem;}
+.ul-btn{display:inline-block;font-size:.74rem;padding:.12rem .45rem;border-radius:var(--radius);text-decoration:none;color:#fff;white-space:nowrap;}
+.ul-btn.verlauf{background:var(--purple);} .ul-btn.ab{background:var(--blue);} .ul-btn.loesung{background:var(--green);}
+.ul-btn:hover{opacity:.85;}
 </style>
 </head>
 <body>
@@ -658,6 +674,7 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
         <select id="sbBlock"><option value="1">1. Doppelstunde (08:15–09:45)</option><option value="2">2. Doppelstunde (10:05–11:35)</option><option value="3">3. Doppelstunde (11:50–13:20)</option><option value="4">4. Doppelstunde (14:00–15:30)</option></select></div>
     </div>
     <div class="form-group" style="margin-bottom:.7rem;"><label>Geplante Inhalte</label><textarea id="sbGeplant" placeholder="Was war für diese Stunde geplant?"></textarea></div>
+    <div class="form-group" style="margin-bottom:.7rem;"><label>Unterlagen (OneDrive)</label><div id="sbUnterlagen"></div></div>
     <div class="form-group" style="margin-bottom:.7rem;"><label>Tatsächliche Inhalte</label><textarea id="sbTatsaechlich" placeholder="Was wurde tatsächlich behandelt?"></textarea></div>
     <div class="form-row">
       <div class="form-group"><label>Hausaufgaben (optional)</label><input type="text" id="sbHA" placeholder="z.B. S. 45 Aufgabe 3–5"></div>
@@ -992,6 +1009,31 @@ function deleteStunde(){
   saveS();closeModal('modalStunde');renderStundenplan();
 }
 
+// ===================== UNTERLAGEN (OneDrive-Links) =====================
+const UL_ARTEN=[['verlauf','Verlaufsplan'],['ab','Arbeitsblätter'],['loesung','Lösungshinweise']];
+let sbUL=[];
+function ulOk(u){return /^https:\/\//i.test(String(u||'').trim());}
+function ulName(url){try{const p=decodeURIComponent(new URL(url).pathname).split('/').pop()||'';return p.replace(/\.[^.]+$/,'')||'Link';}catch(e){return 'Link';}}
+function ulButtons(list){
+  const x=(list||[]).filter(u=>ulOk(u.url));
+  if(!x.length)return '';
+  return '<div class="ul-btns">'+UL_ARTEN.map(([k,l])=>x.filter(u=>u.art===k).map(u=>`<a class="ul-btn ${k}" href="${esc(u.url)}" target="_blank" rel="noopener" title="${esc(l)}: ${esc(u.name||'')}">${esc(u.name||l)}</a>`).join('')).join('')+'</div>';
+}
+function renderSBUnterlagen(){
+  $('sbUnterlagen').innerHTML=UL_ARTEN.map(([k,l])=>{
+    const x=sbUL.map((u,i)=>({u,i})).filter(o=>o.u.art===k);
+    return `<div class="ul-row"><span class="ul-lbl">${l}</span><span class="ul-list">${x.length?x.map(o=>`<span class="ul-chip"><a href="${esc(o.u.url)}" target="_blank" rel="noopener">${esc(o.u.name||l)}</a><button type="button" title="Link entfernen" onclick="ulDel(${o.i})">×</button></span>`).join(''):'<span class="ul-leer">–</span>'}</span><button type="button" class="btn btn-secondary btn-sm" onclick="ulAdd(${att(k)})">+ Link</button></div>`;
+  }).join('');
+}
+function ulAdd(art){
+  const url=(prompt('OneDrive-Link einfügen (Rechtsklick auf die Datei → „Link kopieren“):')||'').trim();
+  if(!url)return;
+  if(!ulOk(url))return alert('Bitte einen Link einfügen, der mit https:// beginnt.');
+  const name=(prompt('Name für den Button:',ulName(url))||'').trim()||ulName(url);
+  sbUL.push({art,name,url});renderSBUnterlagen();
+}
+function ulDel(i){sbUL.splice(i,1);renderSBUnterlagen();}
+
 // ===================== STUNDENBUCH =====================
 function fillSB(e,title){
   updateSelects();
@@ -1000,6 +1042,7 @@ function fillSB(e,title){
   $('sbDatum').value=e.datum||heute();$('sbBlock').value=e.block||1;
   $('sbGeplant').value=e.geplant||'';$('sbTatsaechlich').value=e.tatsaechlich||'';
   $('sbHA').value=e.ha||'';$('sbHAFaellig').value='';$('sbBemerkung').value=e.bemerkung||'';vorschlagHA('sb');
+  sbUL=(Array.isArray(e.unterlagen)?e.unterlagen:[]).map(u=>({art:u.art,name:u.name,url:u.url}));renderSBUnterlagen();
   $('modalSBTitle').textContent=title;
   openModal('modalSB');
 }
@@ -1008,7 +1051,7 @@ function openSBNeu(){fillSB({klasse:$('sbFilterKlasse').value,fach:$('sbFilterFa
 function editSBEntry(id){const e=spData.stundenbuch.find(s=>same(s.id,id));if(e)fillSB(e,'Eintrag bearbeiten');}
 function saveSBEntry(){
   const v={klasse:$('sbKlasse').value,fach:$('sbFach').value,datum:$('sbDatum').value,block:$('sbBlock').value,
-    geplant:$('sbGeplant').value.trim(),tatsaechlich:$('sbTatsaechlich').value.trim(),ha:$('sbHA').value.trim(),bemerkung:$('sbBemerkung').value.trim()};
+    geplant:$('sbGeplant').value.trim(),tatsaechlich:$('sbTatsaechlich').value.trim(),ha:$('sbHA').value.trim(),bemerkung:$('sbBemerkung').value.trim(),unterlagen:sbUL.filter(u=>ulOk(u.url))};
   const editId=$('sbEntryId').value;
   if(!v.klasse||!v.fach||!v.datum)return alert('Bitte Klasse, Fach und Datum angeben.');
   const e=editId?spData.stundenbuch.find(s=>same(s.id,editId)):null;
@@ -1029,7 +1072,7 @@ function renderStundenbuch(){
   if(!list.length){el.innerHTML='<p class="empty">Für '+esc(kursLabel(fk,ff))+' gibt es noch keine Einträge.</p>';return;}
   el.innerHTML='<h3 style="margin-bottom:.6rem">'+esc(kursLabel(fk,ff))+'</h3><table><thead><tr><th>Datum</th><th>DS</th><th>Geplant</th><th>Behandelt</th><th>HA</th><th>Bemerkung</th><th></th></tr></thead><tbody>'+
     list.map(s=>`<tr><td style="white-space:nowrap">${fmtD(s.datum)}</td><td><span class="badge badge-blue">${esc(s.block)}. DS</span></td>
-      <td style="max-width:180px;white-space:pre-wrap;font-size:.82rem;">${esc(s.geplant||'–')}</td>
+      <td style="max-width:180px;font-size:.82rem;"><div style="white-space:pre-wrap;">${esc(s.geplant||'–')}</div>${ulButtons(s.unterlagen)}</td>
       <td style="max-width:180px;white-space:pre-wrap;font-size:.82rem;">${esc(s.tatsaechlich||'–')}</td>
       <td style="font-size:.82rem;">${esc(s.ha||'–')}</td><td style="font-size:.82rem;white-space:pre-wrap;">${esc(s.bemerkung||'–')}</td>
       <td class="actions"><button class="btn btn-warning" onclick="editSBEntry(${att(s.id)})">Bearbeiten</button><button class="btn btn-danger" onclick="deleteSBEntry(${att(s.id)})">Löschen</button></td></tr>`).join('')+'</tbody></table>';
