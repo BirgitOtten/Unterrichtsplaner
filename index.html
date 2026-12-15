@@ -234,6 +234,9 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
 .sbp label{display:block;font-size:.72rem;color:var(--muted);margin-bottom:.15rem;}
 .sbp.offen{background:#fffbea;}
 .sbp.frei{opacity:.55;}
+.kn-btn{display:block;margin-top:.4rem;font-size:.74rem;padding:.15rem .5rem;white-space:nowrap;}
+.kn-btn.an{background:#eceae6;border-color:#b9b5ae;color:var(--ink);font-weight:600;}
+.kn-leiste{display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem;font-size:.85rem;color:var(--muted);}
 @media(max-width:900px){.sbp{grid-template-columns:1fr;}}
 .st-info{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
 .st-info .feld label{display:block;font-size:.75rem;font-weight:600;margin-bottom:.25rem;}
@@ -1696,7 +1699,7 @@ function zaehler(k,sch){
   if(!stBereit(k)){$('stZaehler').innerHTML='';return;}
   const da=sch.filter(s=>istDa(stStatus(s.id,k))), c=art=>da.filter(s=>stNote(s.id,k,art)).length;
   const fg=freiGrund(k.datum);
-  $('stZaehler').innerHTML=(fg?`<span style="color:var(--red);font-weight:600">${esc(fmtD(k.datum))} ist schulfrei (${esc(fg)})</span> · `:'')+`Anwesend <b>${da.length}/${sch.length}</b> · Beteiligung <b>${c('UB')}/${da.length}</b> · Hausaufgaben <b>${c('HA')}/${da.length}</b>`;
+  $('stZaehler').innerHTML=(fg?`<span style="color:var(--red);font-weight:600">${esc(fmtD(k.datum))} ist schulfrei (${esc(fg)})</span> · `:'')+`Anwesend <b>${da.length}/${sch.length}</b> · Beteiligung <b>${c('UB')}/${da.length}</b> · Hausaufgaben <b>${c('HA')}/${da.length}</b>`+((sbEintrag(k.klasse,k.fach,k.datum,k.block)||{}).keineNoten?' · <b>keine Noten</b>':'');
 }
 function karte(s,k){
   const st=stStatus(s.id,k), da=istDa(st);
@@ -2038,11 +2041,12 @@ function renderSbPlan(){
       html+=`<div class="sbp${frei?' frei':(!g?' offen':'')}">
         <div class="kopf"><b>${esc(kursLabel(z.klasse,z.fach))}</b><span>${esc(z.block)}. Doppelstunde${z.extra?' · zusätzlich':''}</span><br>
           ${frei?'<span class="badge badge-gray">fällt aus</span>':g?'<span class="badge badge-green">geplant</span>':'<span class="badge badge-yellow">noch nicht geplant</span>'}
+          ${!frei&&e&&e.keineNoten?' <span class="badge badge-gray">keine Noten</span>':''}
           ${e&&e.ha?`<div style="font-size:.8rem;margin-top:.35rem"><b>HA aufgegeben:</b> ${esc(e.ha)}</div>`:''}
           ${spData.hausaufgaben.filter(h=>h.klasse===z.klasse&&h.fach===z.fach&&h.faellig===dt).map(h=>`<div style="font-size:.8rem;margin-top:.35rem;color:#a8481a"><b>HA fällig:</b> ${esc(h.text)}</div>`).join('')}</div>
         <div><label>Geplante Inhalte</label><textarea placeholder="Was ist geplant?" onchange="sbInline(${a},'geplant',this.value)">${esc(e?e.geplant||'':'')}</textarea></div>
         <div><label style="display:flex;justify-content:space-between;align-items:center">Tatsächliche Inhalte ${g?`<button class="btn btn-secondary btn-sm" style="font-size:.72rem;padding:.1rem .5rem" onclick="sbUebernehmen(${a})">Geplantes übernehmen</button>`:''}</label><textarea placeholder="Was wurde gemacht?" onchange="sbInline(${a},'tatsaechlich',this.value)">${esc(e?e.tatsaechlich||'':'')}</textarea></div>
-        <div style="padding-top:1rem"><button class="btn btn-secondary btn-sm" title="Hausaufgabe, Bemerkung …" onclick="sbMehr(${a})">Mehr …</button></div>
+        <div style="padding-top:1rem"><button class="btn btn-secondary btn-sm" title="Hausaufgabe, Bemerkung …" onclick="sbMehr(${a})">Mehr …</button>${frei?'':`<button class="btn btn-secondary btn-sm kn-btn${e&&e.keineNoten?' an':''}" title="In dieser Stunde bewusst keine Noten geben – die Erinnerung meldet dann keine fehlenden Noten" onclick="sbKeineNoten(${a})">${e&&e.keineNoten?'✓ Keine Noten':'Keine Noten'}</button>`}</div>
       </div>`;
     });
     html+='</div>';
@@ -2058,6 +2062,13 @@ function sbInline(klasse,fach,datum,block,feld,wert){
   const pos=document.activeElement;renderSbPlan();
   if(pos&&pos.tagName==='TEXTAREA'){const t=[...document.querySelectorAll('#sbPlanListe textarea')].find(x=>x.getAttribute('onchange')===pos.getAttribute('onchange'));if(t)t.focus();}
 }
+function setzeKeineNoten(e,an){if(an)e.keineNoten=true;else delete e.keineNoten;saveS();toast(an?'Für diese Stunde werden keine Noten erwartet':'Noten werden wieder erwartet');}
+function sbKeineNoten(klasse,fach,datum,block){
+  let e=sbEintrag(klasse,fach,datum,block);
+  if(!e){e={id:newId(),klasse,fach,datum,block:String(block),geplant:'',tatsaechlich:'',ha:'',bemerkung:''};spData.stundenbuch.push(e);}
+  setzeKeineNoten(e,!e.keineNoten);renderSbPlan();
+}
+function stKeineNoten(){const e=stSbEintrag(true);if(!e)return;setzeKeineNoten(e,!e.keineNoten);renderStunde();}
 function sbMehr(klasse,fach,datum,block){
   const e=sbEintrag(klasse,fach,datum,block);
   if(e)editSBEntry(e.id);else fillSB({klasse,fach,datum,block},'Stundenübersicht – '+kursLabel(klasse,fach));
@@ -2076,7 +2087,8 @@ function renderStInfo(){
   const e=stSbEintrag(false), h=e&&spData.hausaufgaben.find(x=>x.id==='sb_'+e.id);
   const faellig=spData.hausaufgaben.filter(x=>x.klasse===k.klasse&&x.fach===k.fach&&x.faellig===k.datum&&!(e&&x.id==='sb_'+e.id));
   const vorschlag=(h&&h.faellig)||naechsteStunde(k.klasse,k.fach,k.datum);
-  el.innerHTML=`<div class="card st-info">
+  const kn=!!(e&&e.keineNoten);
+  el.innerHTML=`<div class="kn-leiste"><button class="btn btn-secondary btn-sm kn-btn${kn?' an':''}" style="margin:0" onclick="stKeineNoten()">${kn?'✓ Keine Noten in dieser Stunde':'Keine Noten in dieser Stunde'}</button><span>${kn?'Die Erinnerung meldet für diese Stunde keine fehlenden Noten. Zum Rückgängigmachen erneut klicken.':'Klicken, wenn du heute bewusst keine Noten gibst.'}</span></div><div class="card st-info">
     <div class="feld"><label>Geplante Inhalte</label><textarea placeholder="Was ist für diese Stunde geplant?" onchange="stSbFeld('geplant',this.value)">${esc(e?e.geplant||'':'')}</textarea></div>
     <div class="feld"><label style="display:flex;justify-content:space-between;align-items:center">Tatsächliche Inhalte ${e&&e.geplant&&e.geplant.trim()?'<button class="btn btn-secondary btn-sm" style="font-weight:500" onclick="stUebernehmen()">Geplantes übernehmen</button>':''}</label><textarea placeholder="Was wurde gemacht?" onchange="stSbFeld('tatsaechlich',this.value)">${esc(e?e.tatsaechlich||'':'')}</textarea></div>
     <div class="feld"><label>Hausaufgaben</label>
