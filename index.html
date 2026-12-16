@@ -315,10 +315,11 @@ main{margin:1rem auto 2rem;}
 .st-ha input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,135,196,.15);}
 .st-faellig{display:inline-block;margin-top:.55rem;margin-right:.4rem;font-size:.82rem;background:#fde8dd;color:#7a3410;border-radius:4px;padding:.3rem .55rem;}
 .st-hinweis{font-size:.74rem;color:var(--muted);margin-top:.3rem;}
-.teams-btn{display:inline-flex;align-items:center;gap:.35rem;font-size:.82rem;padding:.3rem .6rem;border-radius:var(--radius);background:#fff;border:1px solid #c5c3e6;color:#464eb8;font-weight:500;text-decoration:none;white-space:nowrap;}
-.teams-btn:hover{background:#f3f2fb;}
-.teams-btn i{font-style:normal;background:#5059c9;color:#fff;font-weight:700;font-size:.7rem;border-radius:3px;padding:0 .3rem;}
-.teams-btn.klein{font-size:.72rem;padding:.08rem .4rem;}
+.team-btn{font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;font-size:.82rem;padding:.3rem .6rem;border-radius:var(--radius);background:#fff;border:1px solid #c5c3e6;color:#464eb8;font-weight:500;text-decoration:none;white-space:nowrap;}
+.team-btn:hover{background:#f3f2fb;}
+.team-btn i{font-style:normal;background:#5059c9;color:#fff;font-weight:700;font-size:.7rem;border-radius:3px;padding:0 .3rem;}
+.team-btn.klein{font-size:.72rem;padding:.08rem .4rem;}
+.team-btn.drin{border-color:#9fd3b6;color:#006b39;}.team-btn.drin i{background:#009e54;}
 </style>
 </head>
 <body>
@@ -1042,20 +1043,20 @@ function deleteStunde(){
 }
 
 // ===================== UNTERLAGEN (OneDrive-Links) =====================
-// „In Teams teilen“: öffnet das Teilen-Fenster von Microsoft Teams mit dem OneDrive-Link
-function teamsKnopf(u,l,klein){
-  const name=u.name||l;
-  const href='https://teams.microsoft.com/share?href='+encodeURIComponent(u.url)+'&msgText='+encodeURIComponent(name)+'&assignTitle='+encodeURIComponent(name)+'&preview=true';
-  return `<a class="teams-btn${klein?' klein':''}" href="${esc(href)}" target="_blank" rel="noopener" title="${esc(name)} in Teams teilen"><i>T</i>${klein?'Teams':'In Teams teilen'}</a>`;
+// „Ins Team“: kopiert ein Arbeitsblatt / eine Lösung in den synchronisierten Dateien-Ordner des Kurs-Teams
+function teamKnopf(u,klasse,fach,klein){
+  if(!klasse||!fach||!odPfad(u.url))return '';
+  const am=(spData.imTeam||{})[klasse+'||'+u.url];
+  return `<button type="button" class="team-btn${klein?' klein':''}${am?' drin':''}" title="${am?'Am '+esc(fmtD(am))+' ins Team kopiert – erneut klicken, um die aktuelle Fassung zu kopieren':'Diese Datei in den Dateien-Ordner des Teams kopieren'}" onclick="insTeam(${att(klasse)},${att(fach)},${att(u.url)})"><i>T</i>${am?'✓ Im Team':'Ins Team'}</button>`;
 }
 const UL_ARTEN=[['verlauf','Verlaufsplan'],['ab','Arbeitsblätter'],['loesung','Lösungshinweise']];
 let sbUL=[];
 function ulOk(u){return /^https:\/\//i.test(String(u||'').trim());}
 function ulName(url){try{const p=decodeURIComponent(new URL(url).pathname).split('/').pop()||'';return p.replace(/\.[^.]+$/,'')||'Link';}catch(e){return 'Link';}}
-function ulButtons(list){
+function ulButtons(list,kl,fa){
   const x=(list||[]).filter(u=>ulOk(u.url));
   if(!x.length)return '';
-  return '<div class="ul-btns">'+UL_ARTEN.map(([k,l])=>x.filter(u=>u.art===k).map(u=>`<a class="ul-btn ${k}" href="${esc(u.url)}" target="_blank" rel="noopener" title="${esc(l)}: ${esc(u.name||'')}">${esc(u.name||l)}</a>${k==='ab'?teamsKnopf(u,l,true):''}`).join('')).join('')+'</div>';
+  return '<div class="ul-btns">'+UL_ARTEN.map(([k,l])=>x.filter(u=>u.art===k).map(u=>`<a class="ul-btn ${k}" href="${esc(u.url)}" target="_blank" rel="noopener" title="${esc(l)}: ${esc(u.name||'')}">${esc(u.name||l)}</a>${k!=='verlauf'?teamKnopf(u,kl,fa,true):''}`).join('')).join('')+'</div>';
 }
 function renderSBUnterlagen(){
   $('sbUnterlagen').innerHTML=UL_ARTEN.map(([k,l])=>{
@@ -1076,7 +1077,7 @@ function stUnterlagenPanel(k){
   const e=sbEintrag(k.klasse,k.fach,k.datum,k.block);
   const list=(e&&Array.isArray(e.unterlagen)?e.unterlagen:[]).filter(u=>ulOk(u.url));
   const gruppen=UL_ARTEN.map(([key,l])=>{const x=list.filter(u=>u.art===key);
-    return x.length?`<div class="st-ul-gr"><div class="st-ul-lbl">${l}</div><div class="ul-btns">${x.map(u=>`<a class="ul-btn ${key}" href="${esc(u.url)}" target="_blank" rel="noopener">${esc(u.name||l)}</a>${key==='ab'?teamsKnopf(u,l):''}`).join('')}</div></div>`:'';}).join('');
+    return x.length?`<div class="st-ul-gr"><div class="st-ul-lbl">${l}</div><div class="ul-btns">${x.map(u=>`<a class="ul-btn ${key}" href="${esc(u.url)}" target="_blank" rel="noopener">${esc(u.name||l)}</a>${key!=='verlauf'?teamKnopf(u,k.klasse,k.fach):''}`).join('')}</div></div>`:'';}).join('');
   const knopf=e?`<button class="btn btn-secondary btn-sm" onclick="editSBEntry(${att(e.id)})">${list.length?'Unterlagen bearbeiten':'Unterlagen hinzufügen'}</button>`
     :`<button class="btn btn-secondary btn-sm" onclick="fillSB(${att({klasse:k.klasse,fach:k.fach,datum:k.datum,block:String(k.block)})},'Neuer Eintrag')">Unterlagen hinzufügen</button>`;
   return `<div class="st-panel st-ul" style="border-top-color:var(--purple)"><h3>Unterlagen</h3><p class="sub">Verlaufsplan, Arbeitsblätter und Lösungen aus OneDrive</p>${gruppen||'<p style="font-size:.88rem;color:var(--muted);margin-bottom:.8rem;">Für diese Stunde sind noch keine Unterlagen hinterlegt.</p>'}${knopf}</div>`;
@@ -1120,7 +1121,7 @@ function renderStundenbuch(){
   if(!list.length){el.innerHTML='<p class="empty">Für '+esc(kursLabel(fk,ff))+' gibt es noch keine Einträge.</p>';return;}
   el.innerHTML='<h3 style="margin-bottom:.6rem">'+esc(kursLabel(fk,ff))+'</h3><table><thead><tr><th>Datum</th><th>Stunde</th><th>Geplant</th><th>Behandelt</th><th>HA</th><th>Bemerkung</th><th></th></tr></thead><tbody>'+
     list.map(s=>`<tr><td style="white-space:nowrap">${fmtD(s.datum)}</td><td><span class="badge badge-blue">${stdLabel(s.block)}</span></td>
-      <td style="max-width:180px;font-size:.82rem;"><div style="white-space:pre-wrap;">${esc(s.geplant||'–')}</div>${ulButtons(s.unterlagen)}</td>
+      <td style="max-width:180px;font-size:.82rem;"><div style="white-space:pre-wrap;">${esc(s.geplant||'–')}</div>${ulButtons(s.unterlagen,s.klasse,s.fach)}</td>
       <td style="max-width:180px;white-space:pre-wrap;font-size:.82rem;">${esc(s.tatsaechlich||'–')}</td>
       <td style="font-size:.82rem;">${esc(s.ha||'–')}</td><td style="font-size:.82rem;white-space:pre-wrap;">${esc(s.bemerkung||'–')}</td>
       <td class="actions"><button class="btn btn-warning" onclick="editSBEntry(${att(s.id)})">Bearbeiten</button><button class="btn btn-danger" onclick="deleteSBEntry(${att(s.id)})">Löschen</button></td></tr>`).join('')+'</tbody></table>';
@@ -2343,6 +2344,67 @@ function stHA(){
   if(!text){if(i>=0)spData.hausaufgaben.splice(i,1);}
   else{const h={id,klasse:k.klasse,fach:k.fach,datum:k.datum,faellig,text,erledigt:i>=0?spData.hausaufgaben[i].erledigt:false};if(i>=0)spData.hausaufgaben[i]=h;else spData.hausaufgaben.push(h);}
   saveS();toast('Hausaufgabe gespeichert');
+}
+
+// ===================== INS TEAM KOPIEREN =====================
+// Einmalig wird der Ordner „OneDrive - Berufskolleg Kleve“ verbunden. Darin liegen dein Material
+// (z. B. „VWL BGym Jgst. 12“) und die synchronisierten Team-Ordner (z. B. „VWL25B - General“).
+// Die Datei wird mit derselben Unterordner-Struktur ins Team kopiert; Ordner „Lehrkraft“ werden ausgelassen.
+let odRoot=null;
+function odPfad(url){
+  try{const p=new URL(url).pathname, i=p.indexOf('/Documents/');if(i<0)return null;
+    const t=p.slice(i+11).split('/').filter(Boolean).map(decodeURIComponent);return t.length>1?t:null;}catch(e){return null;}
+}
+async function odWurzel(){
+  if(!FS_OK){alert('Das Kopieren ins Team funktioniert nur in Microsoft Edge oder Google Chrome.');return null;}
+  if(!odRoot)odRoot=await idbGet('odRoot');
+  if(odRoot){try{if(await odRoot.queryPermission({mode:'readwrite'})==='granted'||await odRoot.requestPermission({mode:'readwrite'})==='granted')return odRoot;}catch(e){}}
+  alert('Einmalig einrichten:\n\nIm nächsten Fenster den Ordner „OneDrive - Berufskolleg Kleve“ auswählen (das ist der Ordner, in dem „Notenverwaltung“ liegt) und den Zugriff erlauben.');
+  try{
+    const opt={id:'onedrive',mode:'readwrite'};if(dirHandle)opt.startIn=dirHandle;
+    const h=await window.showDirectoryPicker(opt);
+    let ok=true;try{await h.getDirectoryHandle('Notenverwaltung');}catch(e){ok=false;}
+    if(!ok&&!confirm('In diesem Ordner gibt es keinen Unterordner „Notenverwaltung“. Ist das wirklich „OneDrive - Berufskolleg Kleve“?'))return null;
+    odRoot=h;await idbSet('odRoot',h);return h;
+  }catch(e){return null;}
+}
+async function teamOrdner(root,klasse,fach){
+  spData.teamOrdner=spData.teamOrdner||{};const key=klasse+'||'+fach;
+  const alle=[];for await(const [n,h] of root.entries())if(h.kind==='directory')alle.push(n);
+  let name=spData.teamOrdner[key];
+  if(!name||!alle.includes(name)){
+    // Vorschlag: Fach + Ende der Klassenbezeichnung, z. B. KGYWV25B + VWL → „VWL25B - General“
+    const kurz=(fach+klasse.slice(-3)).toLowerCase();
+    name=alle.find(n=>n.toLowerCase().startsWith(kurz+' - '))||'';
+    if(!name){
+      const teams=alle.filter(n=>/ - (General|Allgemein)$/i.test(n));
+      name=(prompt(`Welcher Team-Ordner gehört zu ${kursLabel(klasse,fach)}?\n\nVorhandene Team-Ordner in OneDrive:\n${teams.join('\n')||'(noch keiner)'}\n\nNamen genau so eintragen:`,teams[0]||'')||'').trim();
+      if(!name)return null;
+      if(!alle.includes(name)){alert('Den Ordner „'+name+'“ gibt es in OneDrive nicht.\n\nTipp: Im Team unter „Dateien“ beim Ordner „General“ auf „Verknüpfung zu Meine Dateien hinzufügen“ klicken.');return null;}
+    }
+    spData.teamOrdner[key]=name;saveS();
+  }
+  return root.getDirectoryHandle(name);
+}
+async function insTeam(klasse,fach,url){
+  const teile=odPfad(url);
+  if(!teile)return alert('Diese Datei liegt nicht in deinem OneDrive und kann deshalb nicht ins Team kopiert werden.');
+  const root=await odWurzel();if(!root)return;
+  try{
+    let d=root, quelle;
+    try{for(const t of teile.slice(0,-1))d=await d.getDirectoryHandle(t);quelle=await (await d.getFileHandle(teile[teile.length-1])).getFile();}
+    catch(e){return alert('Die Datei wurde in deinem OneDrive-Ordner nicht gefunden:\n\n'+teile.join(' › ')+'\n\nWurde sie umbenannt oder verschoben? Dann den Link unter „Unterlagen bearbeiten“ neu einfügen.');}
+    const team=await teamOrdner(root,klasse,fach);if(!team)return;
+    const unter=teile.slice(1,-1).filter(t=>!/^lehrkraft$/i.test(t)), datei=teile[teile.length-1];
+    let z=team;for(const t of unter)z=await z.getDirectoryHandle(t,{create:true});
+    let da=false;try{await z.getFileHandle(datei);da=true;}catch(e){}
+    if(da&&!confirm(`„${datei}“ liegt schon im Team.\n\nDurch die aktuelle Fassung ersetzen?`))return;
+    const fh=await z.getFileHandle(datei,{create:true}), w=await fh.createWritable();await w.write(quelle);await w.close();
+    spData.imTeam=spData.imTeam||{};spData.imTeam[klasse+'||'+url]=heute();saveS();
+    toast('Ins Team kopiert: '+[...unter,datei].join(' › '));
+    if($('sec-stunde')&&$('sec-stunde').classList.contains('active'))renderStunde();
+    if($('sec-stundenbuch')&&$('sec-stundenbuch').classList.contains('active'))renderStundenbuch();
+  }catch(e){alert('Kopieren ins Team hat nicht geklappt: '+e.message);}
 }
 
 // ===================== KURSE (Klasse + Fach in einer Auswahl) =====================
