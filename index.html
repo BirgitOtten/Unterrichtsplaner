@@ -2,7 +2,7 @@
 <html lang="de"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Unterrichtsplaner – BK Kleve</title>
+<title>Unterrichtsplaner-OTTB – BK Kleve</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#231f20;--muted:#6b6b6b;--line:#e3e1dd;--bg:#f5f4f1;--card:#fff;--soft:#faf9f7;
@@ -294,13 +294,38 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
 .st-ul .st-ul-lbl{font-size:.8rem;color:var(--muted);margin-bottom:.25rem;}
 .st-ul .ul-btns{margin-top:0;gap:.4rem;}
 .st-ul .ul-btn{font-size:.86rem;padding:.35rem .7rem;}
+/* Version OTTB: kompaktere Ansicht */
+main{margin:1rem auto 2rem;}
+.card{padding:1rem 1.2rem;margin-bottom:.9rem;}
+.form-row{margin-bottom:.5rem;}
+.st-plan{padding:.9rem;}
+.st-grid{gap:6px;}
+.sk{min-height:62px;padding:.4rem .5rem;}
+.platz{min-height:62px;}
+.pult-reihe{margin-top:1rem;}
+.st-panel{padding:1rem;}
+.st-side{gap:.8rem;}
+.st-aktion{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--line);}
+.st-aktion .kn-btn2.an{background:#eceae6;border-color:#b9b5ae;font-weight:600;}
+.st-ha{display:flex;gap:.4rem;align-items:center;flex:1;min-width:320px;}
+.st-ha label{font-size:.75rem;font-weight:600;white-space:nowrap;}
+.st-ha span{font-size:.8rem;color:var(--muted);}
+.st-ha input{padding:.42rem .55rem;border:1px solid #d3d0ca;border-radius:4px;font:inherit;font-size:.88rem;background:#fff;}
+.st-ha input[type=text]{flex:1;min-width:120px;}
+.st-ha input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,135,196,.15);}
+.st-faellig{display:inline-block;margin-top:.55rem;margin-right:.4rem;font-size:.82rem;background:#fde8dd;color:#7a3410;border-radius:4px;padding:.3rem .55rem;}
+.st-hinweis{font-size:.74rem;color:var(--muted);margin-top:.3rem;}
+.teams-btn{display:inline-flex;align-items:center;gap:.35rem;font-size:.82rem;padding:.3rem .6rem;border-radius:var(--radius);background:#fff;border:1px solid #c5c3e6;color:#464eb8;font-weight:500;text-decoration:none;white-space:nowrap;}
+.teams-btn:hover{background:#f3f2fb;}
+.teams-btn i{font-style:normal;background:#5059c9;color:#fff;font-weight:700;font-size:.7rem;border-radius:3px;padding:0 .3rem;}
+.teams-btn.klein{font-size:.72rem;padding:.08rem .4rem;}
 </style>
 </head>
 <body>
 <header>
   <div class="head-inner">
     <div class="brand"><svg class="logo" viewBox="0 0 270 224" role="img" aria-label="Logo Berufskolleg Kleve"><rect x="0.0" y="0.0" width="36.5" height="37" fill="#4e2f91"/><rect x="46.6" y="0.0" width="36.5" height="37" fill="#0087c4"/><rect x="93.2" y="0.0" width="36.5" height="37" fill="#009e54"/><rect x="139.8" y="0.0" width="36.5" height="37" fill="#ffca27"/><rect x="186.4" y="0.0" width="36.5" height="37" fill="#f37030"/><rect x="233.0" y="0.0" width="36.5" height="37" fill="#cd2026"/><rect x="0.0" y="46.8" width="36.5" height="37" fill="#4e2f91"/><rect x="46.6" y="46.8" width="36.5" height="37" fill="#0087c4"/><rect x="93.2" y="46.8" width="36.5" height="37" fill="#009e54"/><rect x="139.8" y="46.8" width="36.5" height="37" fill="#ffca27"/><rect x="186.4" y="46.8" width="36.5" height="37" fill="#f37030"/><rect x="233.0" y="46.8" width="36.5" height="37" fill="#cd2026"/><rect x="0.0" y="93.6" width="36.5" height="37" fill="#4e2f91"/><rect x="46.6" y="93.6" width="36.5" height="37" fill="#0087c4"/><rect x="93.2" y="93.6" width="36.5" height="37" fill="#009e54"/><rect x="139.8" y="93.6" width="36.5" height="37" fill="#ffca27"/><rect x="186.4" y="93.6" width="36.5" height="37" fill="#f37030"/><rect x="233.0" y="93.6" width="36.5" height="37" fill="#cd2026"/><rect x="0.0" y="140.4" width="36.5" height="37" fill="#4e2f91"/><rect x="46.6" y="140.4" width="36.5" height="37" fill="#0087c4"/><rect x="93.2" y="140.4" width="36.5" height="37" fill="#009e54"/><rect x="139.8" y="140.4" width="36.5" height="37" fill="#ffca27"/><rect x="186.4" y="140.4" width="36.5" height="37" fill="#f37030"/><rect x="233.0" y="140.4" width="36.5" height="37" fill="#cd2026"/><rect x="0.0" y="187.2" width="36.5" height="37" fill="#4e2f91"/><rect x="46.6" y="187.2" width="36.5" height="37" fill="#0087c4"/><rect x="93.2" y="187.2" width="36.5" height="37" fill="#009e54"/><rect x="139.8" y="187.2" width="36.5" height="37" fill="#ffca27"/><rect x="186.4" y="187.2" width="36.5" height="37" fill="#f37030"/><rect x="233.0" y="187.2" width="36.5" height="37" fill="#cd2026"/></svg><div class="rule"></div><div class="name"><b>Berufskolleg Kleve</b><span>des Kreises Kleve</span></div></div>
-    <div class="apptitle"><h1>Unterrichtsplaner</h1><div>Schuljahr 2026/27 · Stundenplan · Stundenübersicht · Noten</div><div id="syncStatus" class="sync"></div></div>
+    <div class="apptitle"><h1>Unterrichtsplaner-OTTB</h1><div>Schuljahr 2026/27 · Stundenplan · Stundenübersicht · Noten</div><div id="syncStatus" class="sync"></div></div>
   </div>
   <div class="stripe"><i style="background:#4e2f91"></i><i style="background:#0087c4"></i><i style="background:#009e54"></i><i style="background:#ffca27"></i><i style="background:#f37030"></i><i style="background:#cd2026"></i></div>
 </header>
@@ -309,7 +334,6 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
   <span class="grp" style="border-left:none;margin-left:0;padding-left:.3rem">Unterricht</span>
   <button data-g="u" data-sec="stundenplan" class="active" onclick="showSection('stundenplan',this)">Stundenplan</button>
   <button data-g="u" onclick="showSection('stundenbuch',this)">Stundenübersicht</button>
-  <button data-g="u" onclick="showSection('anwesenheit',this)">Anwesenheit</button>
   <button data-g="u" onclick="showSection('hausaufgaben',this)">Hausaufgaben</button>
   <span class="grp">Leistung</span>
   <button data-g="l" onclick="showSection('leistung',this)">Leistungen</button>
@@ -363,8 +387,8 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
       <div class="form-group"><label>Klasse</label><select id="stKlasse" onchange="stAuswahl=null;renderStunde()"></select></div>
       <div class="form-group"><label>Fach</label><select id="stFach" onchange="renderStunde()"></select></div>
       <div class="form-group" style="max-width:160px;"><label>Datum</label><input type="date" id="stDatum" onchange="renderStunde()"></div>
-      <div class="form-group" style="max-width:230px;"><label>Doppelstunde</label>
-        <select id="stBlock" onchange="renderStunde()"><option value="1">1. Doppelstunde (08:15–09:45)</option><option value="2">2. Doppelstunde (10:05–11:35)</option><option value="3">3. Doppelstunde (11:50–13:20)</option><option value="4">4. Doppelstunde (14:00–15:30)</option></select></div>
+      <div class="form-group" style="max-width:230px;"><label>Stunde</label>
+        <select id="stBlock" onchange="renderStunde()"><option value="1">1./2. Stunde (08:15–09:45)</option><option value="2">3./4. Stunde (10:05–11:35)</option><option value="3">5./6. Stunde (11:50–13:20)</option><option value="4">7./8. Stunde (14:00–15:30)</option></select></div>
     </div>
     <div class="st-toolbar">
       <div class="seg"><button id="stModus_anw" onclick="setStModus('anw')">Anwesenheit</button><button id="stModus_sitz" onclick="setStModus('sitz')">Bewerten</button><button id="stModus_liste" onclick="setStModus('liste')">Liste</button><button id="stModus_edit" onclick="setStModus('edit')">Sitzplan bearbeiten</button></div>
@@ -372,9 +396,10 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
       <div id="stZaehler" class="st-zaehler"></div>
       <button class="btn btn-secondary" style="margin-left:auto" onclick="stundeZumStundenbuch()">Eintrag in der Stundenübersicht</button>
     </div>
+    <div id="stAktion"></div>
   </div>
   <div id="stInhalt"></div>
-  <div id="stInfo" style="margin-top:1.3rem"></div>
+  <div id="stInfo" style="margin-top:.9rem"></div>
 </div>
 
 <!-- STUNDENBUCH -->
@@ -414,10 +439,10 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
       <div class="form-group"><label>Klasse</label><select id="anwKlasse"></select></div>
       <div class="form-group"><label>Fach</label><select id="anwFach"></select></div>
       <div class="form-group" style="max-width:160px;"><label>Datum</label><input type="date" id="anwDatum"></div>
-      <div class="form-group" style="max-width:230px;"><label>Doppelstunde</label>
+      <div class="form-group" style="max-width:230px;"><label>Stunde</label>
         <select id="anwBlock">
-          <option value="1">1. Doppelstunde (08:15–09:45)</option><option value="2">2. Doppelstunde (10:05–11:35)</option>
-          <option value="3">3. Doppelstunde (11:50–13:20)</option><option value="4">4. Doppelstunde (14:00–15:30)</option>
+          <option value="1">1./2. Stunde (08:15–09:45)</option><option value="2">3./4. Stunde (10:05–11:35)</option>
+          <option value="3">5./6. Stunde (11:50–13:20)</option><option value="4">7./8. Stunde (14:00–15:30)</option>
         </select></div>
       <button class="btn btn-primary" onclick="ladeAnwesenheit()">Laden</button>
     </div>
@@ -654,8 +679,8 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
     <div class="form-row">
       <div class="form-group"><label>Tag</label>
         <select id="msTagSel"><option value="0">Montag</option><option value="1">Dienstag</option><option value="2">Mittwoch</option><option value="3">Donnerstag</option><option value="4">Freitag</option></select></div>
-      <div class="form-group"><label>Doppelstunde</label>
-        <select id="msBlockSel"><option value="0">1. Doppelstunde (08:15–09:45)</option><option value="1">2. Doppelstunde (10:05–11:35)</option><option value="2">3. Doppelstunde (11:50–13:20)</option><option value="3">4. Doppelstunde (14:00–15:30)</option></select></div>
+      <div class="form-group"><label>Stunde</label>
+        <select id="msBlockSel"><option value="0">1./2. Stunde (08:15–09:45)</option><option value="1">3./4. Stunde (10:05–11:35)</option><option value="2">5./6. Stunde (11:50–13:20)</option><option value="3">7./8. Stunde (14:00–15:30)</option></select></div>
       <div class="form-group" style="max-width:120px;"><label>Woche</label>
         <select id="msWocheSel"><option value="AB">jede Woche</option><option value="A">nur uW (ungerade KW)</option><option value="B">nur gW (gerade KW)</option></select></div>
     </div>
@@ -676,8 +701,8 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
       <div class="form-group"><label>Klasse</label><select id="sbKlasse"></select></div>
       <div class="form-group"><label>Fach</label><select id="sbFach"></select></div>
       <div class="form-group" style="max-width:155px;"><label>Datum</label><input type="date" id="sbDatum"></div>
-      <div class="form-group" style="max-width:230px;"><label>Doppelstunde</label>
-        <select id="sbBlock"><option value="1">1. Doppelstunde (08:15–09:45)</option><option value="2">2. Doppelstunde (10:05–11:35)</option><option value="3">3. Doppelstunde (11:50–13:20)</option><option value="4">4. Doppelstunde (14:00–15:30)</option></select></div>
+      <div class="form-group" style="max-width:230px;"><label>Stunde</label>
+        <select id="sbBlock"><option value="1">1./2. Stunde (08:15–09:45)</option><option value="2">3./4. Stunde (10:05–11:35)</option><option value="3">5./6. Stunde (11:50–13:20)</option><option value="4">7./8. Stunde (14:00–15:30)</option></select></div>
     </div>
     <div class="form-group" style="margin-bottom:.7rem;"><label>Geplante Inhalte</label><textarea id="sbGeplant" placeholder="Was war für diese Stunde geplant?"></textarea></div>
     <div class="form-group" style="margin-bottom:.7rem;"><label>Unterlagen (OneDrive)</label><div id="sbUnterlagen"></div></div>
@@ -805,7 +830,7 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
     <div class="form-row">
       <div class="form-group"><label>Noten übernehmen als</label><select id="tsArt"><option value="UB" selected>Unterrichtsbeteiligung (mündlich)</option><option value="KL">Klausur</option><option value="HA">Hausaufgaben</option><option value="SO">Sonstiges</option></select></div>
       <div class="form-group"><label>Bezeichnung</label><input type="text" id="tsBez" value="Mündliche Leistung (TeacherStudio)"></div>
-      <div class="form-group" style="max-width:170px;"><label>Doppelstunde</label><select id="tsBlock"><option value="1">1. Doppelstunde</option><option value="2">2. Doppelstunde</option><option value="3">3. Doppelstunde</option><option value="4">4. Doppelstunde</option></select></div>
+      <div class="form-group" style="max-width:170px;"><label>Stunde</label><select id="tsBlock"><option value="1">1./2. Stunde</option><option value="2">3./4. Stunde</option><option value="3">5./6. Stunde</option><option value="4">7./8. Stunde</option></select></div>
     </div>
     <div style="display:flex;gap:1.4rem;flex-wrap:wrap;margin-top:.3rem;">
       <label class="chk"><input type="checkbox" id="tsMitNoten" checked> Noten</label>
@@ -841,7 +866,8 @@ let data={}, spData={};
 let aktWoche='A', spMontag=null, csvImportData=[], anwTemp={}, anwKontext=null;
 
 const TAGE=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag'];
-const BLOCKS=[{label:'1. Doppelstunde',zeit:'08:15–09:45'},{label:'2. Doppelstunde',zeit:'10:05–11:35'},{label:'3. Doppelstunde',zeit:'11:50–13:20'},{label:'4. Doppelstunde',zeit:'14:00–15:30'}];
+function stdLabel(b){b=parseInt(b,10);return b>0?(2*b-1)+'./'+(2*b)+'. Stunde':'';}
+const BLOCKS=[{label:'1./2. Stunde',zeit:'08:15–09:45'},{label:'3./4. Stunde',zeit:'10:05–11:35'},{label:'5./6. Stunde',zeit:'11:50–13:20'},{label:'7./8. Stunde',zeit:'14:00–15:30'}];
 const FARBEN=['c0','c1','c2','c3','c4','c5','c6','c7','c8','c9'];
 const STATUS_LABEL={an:'Anwesend',ent:'Entschuldigt',unent:'Unentschuldigt',spaet:'Zu spät'};
 
@@ -978,7 +1004,7 @@ function renderStundenplan(){
         const e=ee[0];
         html+=`<div class="sp-cell filled ${getFachColor(e.fach)}" onclick="openStunde(${att(e.fach)},${att(e.klasse)},${bi+1},${ti})">
           <div class="fach-name">${esc(e.fach)}</div><div class="klasse-name">${esc(e.klasse)}${e.woche==='A'?' · nur uW':e.woche==='B'?' · nur gW':''}</div>
-          <div class="sp-icons">${ee.length>1?'<span class="sp-warn" title="Mehrere Einträge in dieser Doppelstunde">2+</span>':''}<span class="sp-edit" onclick="event.stopPropagation();openAddStunde(${ti},${bi},${att(e.id)})" title="Stunde bearbeiten"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></div>
+          <div class="sp-icons">${ee.length>1?'<span class="sp-warn" title="Mehrere Einträge in dieser Stunde">2+</span>':''}<span class="sp-edit" onclick="event.stopPropagation();openAddStunde(${ti},${bi},${att(e.id)})" title="Stunde bearbeiten"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></div>
         </div>`;
       }
     });
@@ -1003,7 +1029,7 @@ function saveStunde(){
   const klasse=$('msKlasse').value, fach=$('msFach').value, tag=+$('msTagSel').value, block=+$('msBlockSel').value, woche=$('msWocheSel').value, editId=$('msEditId').value;
   if(!klasse||!fach)return alert('Bitte Klasse und Fach wählen.');
   const c=spData.stundenplan.find(s=>s.tag==tag&&s.block==block&&(s.woche===woche||s.woche==='AB'||woche==='AB')&&!same(s.id,editId));
-  if(c&&!confirm(`In dieser Doppelstunde ist bereits „${c.fach} (${c.klasse})“ eingetragen. Trotzdem speichern?`))return;
+  if(c&&!confirm(`In dieser Stunde ist bereits „${c.fach} (${c.klasse})“ eingetragen. Trotzdem speichern?`))return;
   const e=editId?spData.stundenplan.find(s=>same(s.id,editId)):null;
   if(e)Object.assign(e,{klasse,fach,tag,block,woche});
   else spData.stundenplan.push({id:newId(),klasse,fach,tag,block,woche});
@@ -1016,6 +1042,12 @@ function deleteStunde(){
 }
 
 // ===================== UNTERLAGEN (OneDrive-Links) =====================
+// „In Teams teilen“: öffnet das Teilen-Fenster von Microsoft Teams mit dem OneDrive-Link
+function teamsKnopf(u,l,klein){
+  const name=u.name||l;
+  const href='https://teams.microsoft.com/share?href='+encodeURIComponent(u.url)+'&msgText='+encodeURIComponent(name)+'&assignTitle='+encodeURIComponent(name)+'&preview=true';
+  return `<a class="teams-btn${klein?' klein':''}" href="${esc(href)}" target="_blank" rel="noopener" title="${esc(name)} in Teams teilen"><i>T</i>${klein?'Teams':'In Teams teilen'}</a>`;
+}
 const UL_ARTEN=[['verlauf','Verlaufsplan'],['ab','Arbeitsblätter'],['loesung','Lösungshinweise']];
 let sbUL=[];
 function ulOk(u){return /^https:\/\//i.test(String(u||'').trim());}
@@ -1023,7 +1055,7 @@ function ulName(url){try{const p=decodeURIComponent(new URL(url).pathname).split
 function ulButtons(list){
   const x=(list||[]).filter(u=>ulOk(u.url));
   if(!x.length)return '';
-  return '<div class="ul-btns">'+UL_ARTEN.map(([k,l])=>x.filter(u=>u.art===k).map(u=>`<a class="ul-btn ${k}" href="${esc(u.url)}" target="_blank" rel="noopener" title="${esc(l)}: ${esc(u.name||'')}">${esc(u.name||l)}</a>`).join('')).join('')+'</div>';
+  return '<div class="ul-btns">'+UL_ARTEN.map(([k,l])=>x.filter(u=>u.art===k).map(u=>`<a class="ul-btn ${k}" href="${esc(u.url)}" target="_blank" rel="noopener" title="${esc(l)}: ${esc(u.name||'')}">${esc(u.name||l)}</a>${k==='ab'?teamsKnopf(u,l,true):''}`).join('')).join('')+'</div>';
 }
 function renderSBUnterlagen(){
   $('sbUnterlagen').innerHTML=UL_ARTEN.map(([k,l])=>{
@@ -1044,7 +1076,7 @@ function stUnterlagenPanel(k){
   const e=sbEintrag(k.klasse,k.fach,k.datum,k.block);
   const list=(e&&Array.isArray(e.unterlagen)?e.unterlagen:[]).filter(u=>ulOk(u.url));
   const gruppen=UL_ARTEN.map(([key,l])=>{const x=list.filter(u=>u.art===key);
-    return x.length?`<div class="st-ul-gr"><div class="st-ul-lbl">${l}</div><div class="ul-btns">${x.map(u=>`<a class="ul-btn ${key}" href="${esc(u.url)}" target="_blank" rel="noopener">${esc(u.name||l)}</a>`).join('')}</div></div>`:'';}).join('');
+    return x.length?`<div class="st-ul-gr"><div class="st-ul-lbl">${l}</div><div class="ul-btns">${x.map(u=>`<a class="ul-btn ${key}" href="${esc(u.url)}" target="_blank" rel="noopener">${esc(u.name||l)}</a>${key==='ab'?teamsKnopf(u,l):''}`).join('')}</div></div>`:'';}).join('');
   const knopf=e?`<button class="btn btn-secondary btn-sm" onclick="editSBEntry(${att(e.id)})">${list.length?'Unterlagen bearbeiten':'Unterlagen hinzufügen'}</button>`
     :`<button class="btn btn-secondary btn-sm" onclick="fillSB(${att({klasse:k.klasse,fach:k.fach,datum:k.datum,block:String(k.block)})},'Neuer Eintrag')">Unterlagen hinzufügen</button>`;
   return `<div class="st-panel st-ul" style="border-top-color:var(--purple)"><h3>Unterlagen</h3><p class="sub">Verlaufsplan, Arbeitsblätter und Lösungen aus OneDrive</p>${gruppen||'<p style="font-size:.88rem;color:var(--muted);margin-bottom:.8rem;">Für diese Stunde sind noch keine Unterlagen hinterlegt.</p>'}${knopf}</div>`;
@@ -1086,8 +1118,8 @@ function renderStundenbuch(){
   const list=spData.stundenbuch.filter(s=>s.klasse===fk&&s.fach===ff&&(!fd||s.datum===fd))
     .sort((a,b)=>(a.datum+a.block).localeCompare(b.datum+b.block));
   if(!list.length){el.innerHTML='<p class="empty">Für '+esc(kursLabel(fk,ff))+' gibt es noch keine Einträge.</p>';return;}
-  el.innerHTML='<h3 style="margin-bottom:.6rem">'+esc(kursLabel(fk,ff))+'</h3><table><thead><tr><th>Datum</th><th>DS</th><th>Geplant</th><th>Behandelt</th><th>HA</th><th>Bemerkung</th><th></th></tr></thead><tbody>'+
-    list.map(s=>`<tr><td style="white-space:nowrap">${fmtD(s.datum)}</td><td><span class="badge badge-blue">${esc(s.block)}. DS</span></td>
+  el.innerHTML='<h3 style="margin-bottom:.6rem">'+esc(kursLabel(fk,ff))+'</h3><table><thead><tr><th>Datum</th><th>Stunde</th><th>Geplant</th><th>Behandelt</th><th>HA</th><th>Bemerkung</th><th></th></tr></thead><tbody>'+
+    list.map(s=>`<tr><td style="white-space:nowrap">${fmtD(s.datum)}</td><td><span class="badge badge-blue">${stdLabel(s.block)}</span></td>
       <td style="max-width:180px;font-size:.82rem;"><div style="white-space:pre-wrap;">${esc(s.geplant||'–')}</div>${ulButtons(s.unterlagen)}</td>
       <td style="max-width:180px;white-space:pre-wrap;font-size:.82rem;">${esc(s.tatsaechlich||'–')}</td>
       <td style="font-size:.82rem;">${esc(s.ha||'–')}</td><td style="font-size:.82rem;white-space:pre-wrap;">${esc(s.bemerkung||'–')}</td>
@@ -1107,7 +1139,7 @@ function ladeAnwesenheit(){
   const schueler=sortS(data.schueler.filter(s=>inK(s,k.klasse)));
   const el=$('anwesenheitListe');
   if(!schueler.length){el.innerHTML='<div class="card"><p class="empty">Keine Schüler/innen in dieser Klasse.</p></div>';return;}
-  let html=`<div class="card"><h2>Anwesenheit – ${esc(k.klasse)} · ${esc(k.fach||'ohne Fach')} · ${fmtD(k.datum)} · ${esc(k.block)}. Doppelstunde</h2>
+  let html=`<div class="card"><h2>Anwesenheit – ${esc(k.klasse)} · ${esc(k.fach||'ohne Fach')} · ${fmtD(k.datum)} · ${stdLabel(k.block)}</h2>
     <table><thead><tr><th>Name</th><th colspan="4">Status (Standard: anwesend)</th></tr></thead><tbody>`;
   schueler.forEach(s=>{
     const best=findAnw(s.id,k), st=best?best.status:'an';
@@ -1132,7 +1164,7 @@ function speichereAnwesenheit(){
     if(ex)Object.assign(ex,entry); else spData.anwesenheit.push(entry);
   });
   anwTemp={};saveS();
-  info('Anwesenheit gespeichert','Anwesenheit für '+k.klasse+' am '+fmtD(k.datum)+' ('+k.block+'. Doppelstunde) wurde gespeichert.');
+  info('Anwesenheit gespeichert','Anwesenheit für '+k.klasse+' am '+fmtD(k.datum)+' ('+stdLabel(k.block)+') wurde gespeichert.');
   renderStatistik();
 }
 
@@ -1546,7 +1578,7 @@ function lsDetail(k){
         <input type="date" id="lsDatum" value="${heute()}"></div>
       <div class="ls-add" style="grid-template-columns:1fr auto"><input type="text" id="lsBez" placeholder="Bezeichnung (optional, z. B. Präsentation)"><button class="btn btn-success btn-sm" onclick="lsNoteAdd()">Eintragen</button></div></div>
     <div class="blk"><div class="blk-kopf"><span>Fehlzeiten</span><span style="font-weight:400;font-size:.8rem;color:var(--muted)">${c('unent')} unent. · ${c('ent')} ent. · ${c('spaet')}× spät</span></div>
-      ${f.length?`<table><tbody>${f.map(a=>`<tr><td style="white-space:nowrap">${fmtD(a.datum)}</td><td style="color:var(--muted)">${esc(a.block)}. DS</td>
+      ${f.length?`<table><tbody>${f.map(a=>`<tr><td style="white-space:nowrap">${fmtD(a.datum)}</td><td style="color:var(--muted)">${stdLabel(a.block)}</td>
         <td style="text-align:right"><select class="no-print" style="padding:.2rem;border:1px solid #d3d0ca;border-radius:4px;font:inherit;font-size:.8rem" onchange="lsFehlSetzen(${att(a.datum)},${att(String(a.block))},this.value)">${['unent','ent','spaet','an'].map(x=>`<option value="${x}"${a.status===x?' selected':''}>${x==='an'?'doch anwesend':lbl[x][0]}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`:'<p style="font-size:.82rem;color:#a19d97">keine Fehlzeiten</p>'}</div>
     <div class="blk"><div class="blk-kopf"><span>Bemerkungen</span></div>
       <textarea placeholder="Notizen zu ${esc(s.vorname)} in diesem Kurs …" onchange="lsBemerkung(this.value)">${esc(bem)}</textarea></div>
@@ -1610,7 +1642,7 @@ function renderNb(){
     ?`<div class="nb-schnitt" style="grid-template-columns:1fr"><div><b>Gesamt</b> (nur mündlich – sonstige Mitarbeit 100 %)<div class="w ${gradeColor(g.ges,sys)}">${formatSchnitt(g.ges)}</div></div></div>`
     :`<div class="nb-schnitt"><div>Klausuren (50 %)<div class="w ${gradeColor(g.kl,sys)}">${formatSchnitt(g.kl)}</div></div><div>Sonstige Mitarbeit (50 %)<div class="w ${gradeColor(g.so,sys)}">${formatSchnitt(g.so)}</div></div><div><b>Gesamt</b><div class="w ${gradeColor(g.ges,sys)}">${formatSchnitt(g.ges)}</div></div></div>`);
   const fehl=`<div class="card blk"><div class="blk-kopf"><span>Fehlzeiten</span><span style="font-weight:400;font-size:.8rem;color:var(--muted)">${c('unent')} unent. · ${c('ent')} ent. · ${c('spaet')}× spät</span></div>
-      ${f.length?`<table><tbody>${f.map(a=>`<tr><td style="white-space:nowrap">${fmtD(a.datum)}</td><td style="color:var(--muted)">${esc(a.block)}. DS</td>
+      ${f.length?`<table><tbody>${f.map(a=>`<tr><td style="white-space:nowrap">${fmtD(a.datum)}</td><td style="color:var(--muted)">${stdLabel(a.block)}</td>
         <td style="text-align:right"><select style="padding:.2rem;border:1px solid #d3d0ca;border-radius:4px;font:inherit;font-size:.8rem" onchange="nbFehl(${att(a.datum)},${att(String(a.block))},this.value)">${[['unent','unentschuldigt'],['ent','entschuldigt'],['spaet','zu spät'],['an','war doch da']].map(([x,t])=>`<option value="${x}"${a.status===x?' selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`:'<p style="font-size:.82rem;color:#a19d97">keine Fehlzeiten</p>'}</div>`;
   const neu=`<div class="card blk"><div class="blk-kopf"><span>Note nachtragen</span></div>
       <div class="ls-add"><select id="nbArt"><option value="UB">Beteiligung</option><option value="HA">Hausaufgaben</option><option value="SO">Sonstiges</option><option value="KL">Klausur</option></select>
@@ -1791,7 +1823,7 @@ function anwPanel(k){
   const fehlt=sch.filter(s=>stStatus(s.id,k)!=='an');
   const erfasst=sch.some(s=>findAnw(s.id,k));
   const lbl={unent:['unentschuldigt','badge-red'],ent:['entschuldigt','badge-yellow'],spaet:['zu spät','badge-purple']};
-  return `<div class="st-panel" style="border-top-color:var(--green)"><h3>Anwesenheit</h3><p class="sub">${esc(kursLabel(k.klasse,k.fach))} · ${fmtD(k.datum)} · ${esc(k.block)}. Doppelstunde</p>
+  return `<div class="st-panel" style="border-top-color:var(--green)"><h3>Anwesenheit</h3><p class="sub">${esc(kursLabel(k.klasse,k.fach))} · ${fmtD(k.datum)} · ${stdLabel(k.block)}</p>
     <p style="font-size:.88rem;margin-bottom:.5rem;">Klicke nur auf die Schüler/innen, die <b>nicht</b> da sind. Jeder weitere Klick schaltet um:</p>
     <p style="font-size:.84rem;margin-bottom:1rem;"><span class="badge badge-yellow">entschuldigt</span> → <span class="badge badge-purple">zu spät</span> → <span class="badge badge-red">unentschuldigt</span> → anwesend</p>
     <div style="margin-bottom:1rem;">${fehlt.length?fehlt.map(s=>`<div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--line);font-size:.9rem;"><span>${esc(nameOf(s))}</span><span class="badge ${lbl[stStatus(s.id,k)][1]}">${lbl[stStatus(s.id,k)][0]}</span></div>`).join(''):'<p style="font-size:.88rem;color:var(--muted)">Alle anwesend.</p>'}</div>
@@ -1869,9 +1901,8 @@ function renderStSitz(k){
   $('stInhalt').innerHTML=`<div class="st-wrap"><div class="st-plan">
     <div class="st-grid" style="grid-template-columns:repeat(${p.spalten},minmax(0,1fr))">${g}</div>
     <div class="pult-reihe ${p.pult||'rechts'}" style="--sp:${p.spalten}"><div class="pult">Lehrerpult</div></div>
-    <div class="tafel">Tafel</div>
     ${ohne.length?`<div class="st-ohne"><h4>Ohne Sitzplatz (${ohne.length}) – unter „Sitzplan bearbeiten“ einen Platz zuweisen</h4><div class="st-grid">${ohne.map(s=>karte(s,k)).join('')}</div></div>`:''}
-  </div><div class="st-side">${stModus==='anw'?anwPanel(k):panel(k)}${stUnterlagenPanel(k)}</div></div>`;
+  </div><div class="st-side">${stModus==='anw'?'':panel(k)}${stUnterlagenPanel(k)}</div></div>`;
   if(stModus==='sitz')zeigeUbPop(k);
 }
 // Punkte für die Unterrichtsbeteiligung direkt unter der ausgewählten Person
@@ -1891,7 +1922,7 @@ function zeigeUbPop(k){
 }
 function panel(k){
   const s=stAuswahl?schuelerById(stAuswahl):null;
-  if(!s||!inK(s,k.klasse))return `<div class="st-panel"><h3>Schnellbewertung</h3><p class="sub">${esc(k.fach)} · ${fmtD(k.datum)} · ${esc(k.block)}. Doppelstunde</p>
+  if(!s||!inK(s,k.klasse))return `<div class="st-panel"><h3>Schnellbewertung</h3><p class="sub">${esc(k.fach)} · ${fmtD(k.datum)} · ${stdLabel(k.block)}</p>
     <p style="font-size:.88rem;margin-bottom:.6rem;">Klicke auf eine Person im Sitzplan. Direkt darunter erscheinen die Punkte für die Unterrichtsbeteiligung. Nach jeder Note springt die Auswahl automatisch zur nächsten anwesenden Person.</p>
     <p style="font-size:.88rem;margin-bottom:1rem;">Ein zweiter Klick auf dieselbe Note löscht sie wieder.</p>
     <button class="btn btn-primary" onclick="schritt(0)">Mit der ersten Person beginnen</button></div>`;
@@ -1900,7 +1931,7 @@ function panel(k){
     return `<div class="np-block"><div class="lbl"><span>${ARTEN[art]}${art==='SO'&&n?' · '+esc(n.bezeichnung):''}</span><span>${n?`<button class="bem-link" onclick="noteBemerkung(${att(n.id)})">${n.bemerkung?'Bemerkung ändern':'+ Bemerkung'}</button> <b>${n.wert}</b>`:''}</span></div>
       <div class="np ${art.toLowerCase()}${sys==='1-6'?' s6':''}">${werte.map(v=>`<button class="${n&&n.wert===v?'on':''}" onclick="stKlick(${att(s.id)},'${art}',${v})">${v}</button>`).join('')}</div>${n&&n.bemerkung?`<div class="bem-txt">${esc(n.bemerkung)}</div>`:''}</div>`;};
   return `<div class="st-panel">
-    <h3>${esc(s.vorname)} ${esc(s.nachname)}</h3><p class="sub">${esc(k.fach)} · ${fmtD(k.datum)} · ${esc(k.block)}. Doppelstunde · ${sys==='1-6'?'Noten 1–6':'Punkte 0–15'}</p>
+    <h3>${esc(s.vorname)} ${esc(s.nachname)}</h3><p class="sub">${esc(k.fach)} · ${fmtD(k.datum)} · ${stdLabel(k.block)} · ${sys==='1-6'?'Noten 1–6':'Punkte 0–15'}</p>
     <div class="anw4">${['an','spaet','ent','unent'].map(c=>`<button class="anw-btn ${st===c?c:''}" onclick="setStStatus(${att(s.id)},'${c}')">${STATUS_LABEL[c]}</button>`).join('')}</div>
     ${da?reihe('UB')+reihe('HA')+reihe('SO'):'<p class="empty">Abwesend – keine Bewertung.</p>'}
     <div class="np-nav"><button class="btn btn-secondary btn-sm" onclick="schritt(-1)">← Zurück</button>
@@ -1946,7 +1977,6 @@ function renderEditor(k){
     </div>
     <div class="st-grid" style="grid-template-columns:repeat(${p.spalten},minmax(0,1fr))">${g}</div>
     <div class="pult-reihe ${p.pult||'rechts'}" style="--sp:${p.spalten}"><div class="pult">Lehrerpult</div></div>
-    <div class="tafel">Tafel</div>
     <p style="font-size:.8rem;color:var(--muted);margin-top:1rem;">Namen auf einen Platz ziehen – oder erst einen Namen und dann einen Platz anklicken. Ist der Platz belegt, tauschen beide. Zum Entfernen auf die Liste rechts ziehen. Leere Plätze bleiben im Sitzplan als Lücke sichtbar. Die Ansicht entspricht deinem Blick vom Pult aus: Tafel und Pult sind unten. „Plan drehen“ dreht die ganze Sitzordnung um 180°.</p>
   </div>
   <div class="ed-liste" ondragover="edOver(event)" ondragleave="edLeave(event)" ondrop="edDrop(event,null)" onclick="if(event.target===this)edPlatzKlick(null)">
@@ -2191,13 +2221,13 @@ function renderSbPlan(){
       if(!frei){ges++;if(g)gepl++;}
       const a=`${att(z.klasse)},${att(z.fach)},${att(dt)},${att(z.block)}`;
       html+=`<div class="sbp${frei?' frei':(!g?' offen':'')}">
-        <div class="kopf"><b>${esc(kursLabel(z.klasse,z.fach))}</b><span>${esc(z.block)}. Doppelstunde${z.extra?' · zusätzlich':''}</span><br>
+        <div class="kopf"><b>${esc(kursLabel(z.klasse,z.fach))}</b><span>${stdLabel(z.block)}${z.extra?' · zusätzlich':''}</span><br>
           ${frei?'<span class="badge badge-gray">fällt aus</span>':g?'<span class="badge badge-green">geplant</span>':'<span class="badge badge-yellow">noch nicht geplant</span>'}
           ${!frei&&e&&e.keineNoten?' <span class="badge badge-gray">keine Noten</span>':''}
           ${e&&e.ha?`<div style="font-size:.8rem;margin-top:.35rem"><b>HA aufgegeben:</b> ${esc(e.ha)}</div>`:''}
           ${spData.hausaufgaben.filter(h=>h.klasse===z.klasse&&h.fach===z.fach&&h.faellig===dt).map(h=>`<div style="font-size:.8rem;margin-top:.35rem;color:#a8481a"><b>HA fällig:</b> ${esc(h.text)}</div>`).join('')}</div>
-        <div><label>Geplante Inhalte</label><textarea placeholder="Was ist geplant?" onchange="sbInline(${a},'geplant',this.value)">${esc(e?e.geplant||'':'')}</textarea></div>
-        <div><label style="display:flex;justify-content:space-between;align-items:center">Tatsächliche Inhalte ${g?`<button class="btn btn-secondary btn-sm" style="font-size:.72rem;padding:.1rem .5rem" onclick="sbUebernehmen(${a})">Geplantes übernehmen</button>`:''}</label><textarea placeholder="Was wurde gemacht?" onchange="sbInline(${a},'tatsaechlich',this.value)">${esc(e?e.tatsaechlich||'':'')}</textarea></div>
+        <div><label>Geplante Inhalte</label><textarea placeholder="Was ist geplant?" onchange="sbInline(${a},'geplant',this.value)">${esc(e?e.geplant||'':'')}</textarea>${g?`<button class="btn btn-secondary btn-sm" style="font-size:.72rem;padding:.1rem .5rem;margin-top:.25rem" onclick="sbUebernehmen(${a})">Geplantes übernehmen →</button>`:''}</div>
+        <div><label>Tatsächliche Inhalte</label><textarea placeholder="Was wurde gemacht?" onchange="sbInline(${a},'tatsaechlich',this.value)">${esc(e?e.tatsaechlich||'':'')}</textarea></div>
         <div style="padding-top:1rem"><button class="btn btn-secondary btn-sm" title="Hausaufgabe, Bemerkung …" onclick="sbMehr(${a})">Mehr …</button>${frei?'':`<button class="btn btn-secondary btn-sm kn-btn${e&&e.keineNoten?' an':''}" title="In dieser Stunde bewusst keine Noten geben – die Erinnerung meldet dann keine fehlenden Noten" onclick="sbKeineNoten(${a})">${e&&e.keineNoten?'✓ Keine Noten':'Keine Noten'}</button>`}</div>
       </div>`;
     });
@@ -2234,21 +2264,61 @@ function stSbEintrag(anlegen){
   return e;
 }
 function renderStInfo(){
-  const el=$('stInfo');if(!el)return;const k=stK();
-  if(!stBereit(k)){el.innerHTML='';return;}
+  const el=$('stInfo'), ak=$('stAktion');if(!el)return;const k=stK();
+  if(!stBereit(k)){el.innerHTML='';if(ak)ak.innerHTML='';return;}
   const e=stSbEintrag(false), h=e&&spData.hausaufgaben.find(x=>x.id==='sb_'+e.id);
   const faellig=spData.hausaufgaben.filter(x=>x.klasse===k.klasse&&x.fach===k.fach&&x.faellig===k.datum&&!(e&&x.id==='sb_'+e.id));
   const vorschlag=(h&&h.faellig)||naechsteStunde(k.klasse,k.fach,k.datum);
   const kn=!!(e&&e.keineNoten);
-  el.innerHTML=`<div class="kn-leiste"><button class="btn btn-secondary btn-sm kn-btn${kn?' an':''}" style="margin:0" onclick="stKeineNoten()">${kn?'✓ Keine Noten in dieser Stunde':'Keine Noten in dieser Stunde'}</button><span>${kn?'Die Erinnerung meldet für diese Stunde keine fehlenden Noten. Zum Rückgängigmachen erneut klicken.':'Klicken, wenn du heute bewusst keine Noten gibst.'}</span></div><div class="card st-info">
-    <div class="feld"><label>Geplante Inhalte</label><textarea placeholder="Was ist für diese Stunde geplant?" onchange="stSbFeld('geplant',this.value)">${esc(e?e.geplant||'':'')}</textarea></div>
-    <div class="feld"><label style="display:flex;justify-content:space-between;align-items:center">Tatsächliche Inhalte ${e&&e.geplant&&e.geplant.trim()?'<button class="btn btn-secondary btn-sm" style="font-weight:500" onclick="stUebernehmen()">Geplantes übernehmen</button>':''}</label><textarea placeholder="Was wurde gemacht?" onchange="stSbFeld('tatsaechlich',this.value)">${esc(e?e.tatsaechlich||'':'')}</textarea></div>
-    <div class="feld"><label>Hausaufgaben</label>
-      ${faellig.map(x=>`<div class="faellig"><b>Heute fällig:</b> ${esc(x.text)}</div>`).join('')}
-      <input type="text" id="stHAText" placeholder="Neue Hausaufgabe aufgeben …" value="${esc(e?e.ha||'':'')}" onchange="stHA()">
-      <div style="display:flex;gap:.4rem;align-items:center;margin-top:.35rem;font-size:.8rem;color:var(--muted)">fällig am <input type="date" id="stHAFaellig" style="width:auto" value="${esc(vorschlag)}" onchange="stHA()"></div>
-    </div>
+  if(ak)ak.innerHTML=`<div class="st-aktion">
+      ${stModus==='anw'?`<button class="btn btn-success" onclick="anwBestaetigen()">Alle übrigen anwesend – weiter zum Bewerten</button>`:''}
+      <button class="btn btn-secondary kn-btn2${kn?' an':''}" title="${kn?'Zum Rückgängigmachen erneut klicken':'Die tägliche Erinnerung meldet für diese Stunde dann keine fehlenden Noten'}" onclick="stKeineNoten()">${kn?'✓ Keine Noten in dieser Stunde':'Keine Noten in dieser Stunde'}</button>
+      <div class="st-ha"><label for="stHAText">Neue Hausaufgabe</label><input type="text" id="stHAText" placeholder="z. B. S. 45, Aufgabe 3–5" value="${esc(e?e.ha||'':'')}" onchange="stHA()">
+        <span>fällig</span><input type="date" id="stHAFaellig" value="${esc(vorschlag)}" onchange="stHA()"></div>
+    </div>${faellig.map(x=>`<div class="st-faellig"><b>Heute fällig:</b> ${esc(x.text)}</div>`).join('')}`;
+  const ziel=e&&e.uebertragZiel&&(e.uebertrag||'').trim()?e.uebertragZiel:stUebertragZiel(k);
+  const zielTxt=ziel?`${wtKurz(ziel.datum)}, ${fmtD(ziel.datum)} · ${stdLabel(ziel.block)}`:'';
+  const hinweis=!ziel?'Keine nächste Stunde im Stundenplan gefunden.'
+    :(e&&e.uebertragZiel&&(e.uebertrag||'').trim())?`✓ eingefügt bei <b>${zielTxt}</b> unter „Geplante Inhalte“`
+    :`→ wird bei <b>${zielTxt}</b> unter „Geplante Inhalte“ eingefügt`;
+  el.innerHTML=`<div class="card st-info">
+    <div class="feld"><label>Geplante Inhalte</label><textarea placeholder="Was ist für diese Stunde geplant?" onchange="stSbFeld('geplant',this.value)">${esc(e?e.geplant||'':'')}</textarea>
+      ${e&&e.geplant&&e.geplant.trim()?'<button class="btn btn-secondary btn-sm" style="margin-top:.35rem;font-weight:500" onclick="stUebernehmen()">Geplantes übernehmen →</button>':''}</div>
+    <div class="feld"><label>Tatsächliche Inhalte</label><textarea placeholder="Was wurde gemacht?" onchange="stSbFeld('tatsaechlich',this.value)">${esc(e?e.tatsaechlich||'':'')}</textarea></div>
+    <div class="feld"><label>Übertrag in die nächste Stunde</label><textarea placeholder="Was nicht geschafft wurde …" onchange="stUebertrag(this.value)">${esc(e?e.uebertrag||'':'')}</textarea>
+      <div class="st-hinweis">${hinweis}</div></div>
   </div>`;
+}
+function wtKurz(iso){const [y,m,d]=iso.split('-').map(Number);return ['So','Mo','Di','Mi','Do','Fr','Sa'][new Date(y,m-1,d).getDay()];}
+// nächste Stunde desselben Kurses laut Stundenplan (Ferien und freie Tage werden übersprungen)
+function stUebertragZiel(k){
+  const d=naechsteStunde(k.klasse,k.fach,k.datum);if(!d)return null;
+  const [y,m,dd]=d.split('-').map(Number), t=new Date(y,m-1,dd), wt=(t.getDay()+6)%7, par=kwVon(t)%2===1?'A':'B';
+  const sp=spData.stundenplan.filter(x=>x.klasse===k.klasse&&x.fach===k.fach&&x.tag==wt&&(x.woche==='AB'||x.woche===par)).sort((a,b)=>a.block-b.block)[0];
+  return sp?{datum:d,block:String(Number(sp.block)+1)}:null;
+}
+function stUebertrag(wert){
+  const k=stK();if(!stBereit(k))return;
+  const e=stSbEintrag(!!wert.trim()||!!(stSbEintrag(false)||{}).uebertrag);if(!e)return;
+  const neu=wert.trim(), alt=(e.uebertrag||'').trim();
+  // bisherigen Übertrag aus der Zielstunde wieder herausnehmen
+  if(alt&&e.uebertragZiel){
+    const z=sbEintrag(k.klasse,k.fach,e.uebertragZiel.datum,e.uebertragZiel.block);
+    if(z&&z.geplant&&z.geplant.includes(alt))z.geplant=z.geplant.replace(alt,'').replace(/\n{3,}/g,'\n\n').trim();
+  }
+  delete e.uebertragZiel;e.uebertrag=wert;
+  if(neu){
+    const ziel=stUebertragZiel(k);
+    if(!ziel)toast('Keine nächste Stunde im Stundenplan gefunden – Übertrag nur hier gespeichert');
+    else{
+      let z=sbEintrag(k.klasse,k.fach,ziel.datum,ziel.block);
+      if(!z){z={id:newId(),klasse:k.klasse,fach:k.fach,datum:ziel.datum,block:ziel.block,geplant:'',tatsaechlich:'',ha:'',bemerkung:''};spData.stundenbuch.push(z);}
+      z.geplant=z.geplant&&z.geplant.trim()?z.geplant.trim()+'\n'+neu:neu;
+      e.uebertragZiel=ziel;
+      toast('Übertrag eingefügt: '+fmtD(ziel.datum)+' · '+stdLabel(ziel.block));
+    }
+  }
+  saveS();setTimeout(renderStInfo,0);  // erst nach dem Verlassen des Feldes neu zeichnen
 }
 function uebernehmeGeplant(e){
   if(!e||!e.geplant||!e.geplant.trim())return false;
