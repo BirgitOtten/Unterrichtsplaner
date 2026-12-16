@@ -319,7 +319,9 @@ main{margin:1rem auto 2rem;}
 .team-btn:hover{background:#f3f2fb;}
 .team-btn i{font-style:normal;background:#5059c9;color:#fff;font-weight:700;font-size:.7rem;border-radius:3px;padding:0 .3rem;}
 .team-btn.klein{font-size:.72rem;padding:.08rem .4rem;}
-.team-btn.drin{border-color:#9fd3b6;color:#006b39;}.team-btn.drin i{background:#009e54;}
+.team-btn.drin{border-color:#9fd3b6;padding:.3rem .4rem;}.team-btn.drin i{background:#009e54;font-size:.8rem;padding:.05rem .35rem;}.team-btn.klein.drin{padding:.08rem .25rem;}
+.ul-paar{display:inline-flex;align-items:center;gap:.3rem;max-width:100%;}.ul-paar .ul-btn{white-space:normal;}
+.st-ul-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;}.ul-edit{font:inherit;font-size:.78rem;color:var(--blue-d);background:none;border:none;cursor:pointer;padding:0;text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -1047,7 +1049,7 @@ function deleteStunde(){
 function teamKnopf(u,klasse,fach,klein){
   if(!klasse||!fach||!odPfad(u.url))return '';
   const am=(spData.imTeam||{})[klasse+'||'+u.url];
-  return `<button type="button" class="team-btn${klein?' klein':''}${am?' drin':''}" title="${am?'Am '+esc(fmtD(am))+' ins Team kopiert – erneut klicken, um die aktuelle Fassung zu kopieren':'Diese Datei in den Dateien-Ordner des Teams kopieren'}" onclick="insTeam(${att(klasse)},${att(fach)},${att(u.url)})"><i>T</i>${am?'✓ Im Team':'Ins Team'}</button>`;
+  return `<button type="button" class="team-btn${klein?' klein':''}${am?' drin':''}" title="${am?'Im Team seit '+esc(fmtD(am))+' – erneut klicken, um die aktuelle Fassung zu kopieren':'Diese Datei in den Dateien-Ordner des Teams kopieren'}" onclick="insTeam(${att(klasse)},${att(fach)},${att(u.url)})">${am?'<i>✓</i>':'<i>T</i>Ins Team'}</button>`;
 }
 const UL_ARTEN=[['verlauf','Verlaufsplan'],['ab','Arbeitsblätter'],['loesung','Lösungshinweise']];
 let sbUL=[];
@@ -1056,7 +1058,7 @@ function ulName(url){try{const p=decodeURIComponent(new URL(url).pathname).split
 function ulButtons(list,kl,fa){
   const x=(list||[]).filter(u=>ulOk(u.url));
   if(!x.length)return '';
-  return '<div class="ul-btns">'+UL_ARTEN.map(([k,l])=>x.filter(u=>u.art===k).map(u=>`<a class="ul-btn ${k}" href="${esc(u.url)}" target="_blank" rel="noopener" title="${esc(l)}: ${esc(u.name||'')}">${esc(u.name||l)}</a>${k!=='verlauf'?teamKnopf(u,kl,fa,true):''}`).join('')).join('')+'</div>';
+  return '<div class="ul-btns">'+UL_ARTEN.map(([k,l])=>x.filter(u=>u.art===k).map(u=>`<span class="ul-paar"><a class="ul-btn ${k}" href="${esc(u.url)}" target="_blank" rel="noopener" title="${esc(l)}: ${esc(u.name||'')}">${esc(u.name||l)}</a>${k!=='verlauf'?teamKnopf(u,kl,fa,true):''}</span>`).join('')).join('')+'</div>';
 }
 function renderSBUnterlagen(){
   $('sbUnterlagen').innerHTML=UL_ARTEN.map(([k,l])=>{
@@ -1077,10 +1079,10 @@ function stUnterlagenPanel(k){
   const e=sbEintrag(k.klasse,k.fach,k.datum,k.block);
   const list=(e&&Array.isArray(e.unterlagen)?e.unterlagen:[]).filter(u=>ulOk(u.url));
   const gruppen=UL_ARTEN.map(([key,l])=>{const x=list.filter(u=>u.art===key);
-    return x.length?`<div class="st-ul-gr"><div class="st-ul-lbl">${l}</div><div class="ul-btns">${x.map(u=>`<a class="ul-btn ${key}" href="${esc(u.url)}" target="_blank" rel="noopener">${esc(u.name||l)}</a>${key!=='verlauf'?teamKnopf(u,k.klasse,k.fach):''}`).join('')}</div></div>`:'';}).join('');
-  const knopf=e?`<button class="btn btn-secondary btn-sm" onclick="editSBEntry(${att(e.id)})">${list.length?'Unterlagen bearbeiten':'Unterlagen hinzufügen'}</button>`
-    :`<button class="btn btn-secondary btn-sm" onclick="fillSB(${att({klasse:k.klasse,fach:k.fach,datum:k.datum,block:String(k.block)})},'Neuer Eintrag')">Unterlagen hinzufügen</button>`;
-  return `<div class="st-panel st-ul" style="border-top-color:var(--purple)"><h3>Unterlagen</h3><p class="sub">Verlaufsplan, Arbeitsblätter und Lösungen aus OneDrive</p>${gruppen||'<p style="font-size:.88rem;color:var(--muted);margin-bottom:.8rem;">Für diese Stunde sind noch keine Unterlagen hinterlegt.</p>'}${knopf}</div>`;
+    return x.length?`<div class="st-ul-gr"><div class="st-ul-lbl">${l}</div><div class="ul-btns">${x.map(u=>`<span class="ul-paar"><a class="ul-btn ${key}" href="${esc(u.url)}" target="_blank" rel="noopener">${esc(u.name||l)}</a>${key!=='verlauf'?teamKnopf(u,k.klasse,k.fach):''}</span>`).join('')}</div></div>`:'';}).join('');
+  const knopf=e?`<button class="ul-edit" onclick="editSBEntry(${att(e.id)})">${list.length?'bearbeiten':'+ hinzufügen'}</button>`
+    :`<button class="ul-edit" onclick="fillSB(${att({klasse:k.klasse,fach:k.fach,datum:k.datum,block:String(k.block)})},'Neuer Eintrag')">+ hinzufügen</button>`;
+  return `<div class="st-panel st-ul" style="border-top-color:var(--purple)"><div class="st-ul-kopf"><h3>Unterlagen</h3>${knopf}</div><p class="sub">Verlaufsplan, Arbeitsblätter und Lösungen aus OneDrive</p>${gruppen||'<p style="font-size:.88rem;color:var(--muted);margin:0;">Für diese Stunde sind noch keine Unterlagen hinterlegt.</p>'}</div>`;
 }
 
 // ===================== STUNDENBUCH =====================
@@ -2374,8 +2376,10 @@ async function teamOrdner(root,klasse,fach){
   let name=spData.teamOrdner[key];
   if(!name||!alle.includes(name)){
     // Vorschlag: Fach + Ende der Klassenbezeichnung, z. B. KGYWV25B + VWL → „VWL25B - General“
-    const kurz=(fach+klasse.slice(-3)).toLowerCase();
-    name=alle.find(n=>n.toLowerCase().startsWith(kurz+' - '))||'';
+    // sonst Fach + Jahrgang, z. B. KGYWV25AB + RK → „RK25 - General“
+    const jg=(klasse.match(/(\d{2})[A-Za-z]*$/)||[])[1]||'';
+    const kandidaten=[fach+klasse.slice(-3),jg?fach+jg:''].filter(Boolean).map(x=>x.toLowerCase()+' - ');
+    name='';for(const kd of kandidaten){name=alle.find(n=>n.toLowerCase().startsWith(kd))||'';if(name)break;}
     if(!name){
       const teams=alle.filter(n=>/ - (General|Allgemein)$/i.test(n));
       name=(prompt(`Welcher Team-Ordner gehört zu ${kursLabel(klasse,fach)}?\n\nVorhandene Team-Ordner in OneDrive:\n${teams.join('\n')||'(noch keiner)'}\n\nNamen genau so eintragen:`,teams[0]||'')||'').trim();
