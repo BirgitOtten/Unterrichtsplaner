@@ -2,7 +2,7 @@
 <html lang="de"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Unterrichtsplaner-OTTB – BK Kleve</title>
+<title>Unterrichtsplaner - OTTB – BK Kleve</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#231f20;--muted:#6b6b6b;--line:#e3e1dd;--bg:#f5f4f1;--card:#fff;--soft:#faf9f7;
@@ -328,7 +328,7 @@ main{margin:1rem auto 2rem;}
 <header>
   <div class="head-inner">
     <div class="brand"><svg class="logo" viewBox="0 0 270 224" role="img" aria-label="Logo Berufskolleg Kleve"><rect x="0.0" y="0.0" width="36.5" height="37" fill="#4e2f91"/><rect x="46.6" y="0.0" width="36.5" height="37" fill="#0087c4"/><rect x="93.2" y="0.0" width="36.5" height="37" fill="#009e54"/><rect x="139.8" y="0.0" width="36.5" height="37" fill="#ffca27"/><rect x="186.4" y="0.0" width="36.5" height="37" fill="#f37030"/><rect x="233.0" y="0.0" width="36.5" height="37" fill="#cd2026"/><rect x="0.0" y="46.8" width="36.5" height="37" fill="#4e2f91"/><rect x="46.6" y="46.8" width="36.5" height="37" fill="#0087c4"/><rect x="93.2" y="46.8" width="36.5" height="37" fill="#009e54"/><rect x="139.8" y="46.8" width="36.5" height="37" fill="#ffca27"/><rect x="186.4" y="46.8" width="36.5" height="37" fill="#f37030"/><rect x="233.0" y="46.8" width="36.5" height="37" fill="#cd2026"/><rect x="0.0" y="93.6" width="36.5" height="37" fill="#4e2f91"/><rect x="46.6" y="93.6" width="36.5" height="37" fill="#0087c4"/><rect x="93.2" y="93.6" width="36.5" height="37" fill="#009e54"/><rect x="139.8" y="93.6" width="36.5" height="37" fill="#ffca27"/><rect x="186.4" y="93.6" width="36.5" height="37" fill="#f37030"/><rect x="233.0" y="93.6" width="36.5" height="37" fill="#cd2026"/><rect x="0.0" y="140.4" width="36.5" height="37" fill="#4e2f91"/><rect x="46.6" y="140.4" width="36.5" height="37" fill="#0087c4"/><rect x="93.2" y="140.4" width="36.5" height="37" fill="#009e54"/><rect x="139.8" y="140.4" width="36.5" height="37" fill="#ffca27"/><rect x="186.4" y="140.4" width="36.5" height="37" fill="#f37030"/><rect x="233.0" y="140.4" width="36.5" height="37" fill="#cd2026"/><rect x="0.0" y="187.2" width="36.5" height="37" fill="#4e2f91"/><rect x="46.6" y="187.2" width="36.5" height="37" fill="#0087c4"/><rect x="93.2" y="187.2" width="36.5" height="37" fill="#009e54"/><rect x="139.8" y="187.2" width="36.5" height="37" fill="#ffca27"/><rect x="186.4" y="187.2" width="36.5" height="37" fill="#f37030"/><rect x="233.0" y="187.2" width="36.5" height="37" fill="#cd2026"/></svg><div class="rule"></div><div class="name"><b>Berufskolleg Kleve</b><span>des Kreises Kleve</span></div></div>
-    <div class="apptitle"><h1>Unterrichtsplaner-OTTB</h1><div>Schuljahr 2026/27 · Stundenplan · Stundenübersicht · Noten</div><div id="syncStatus" class="sync"></div></div>
+    <div class="apptitle"><h1>Unterrichtsplaner - OTTB</h1><div>Schuljahr 2026/27 · Stundenplan · Stundenübersicht · Noten</div><div id="syncStatus" class="sync"></div></div>
   </div>
   <div class="stripe"><i style="background:#4e2f91"></i><i style="background:#0087c4"></i><i style="background:#009e54"></i><i style="background:#ffca27"></i><i style="background:#f37030"></i><i style="background:#cd2026"></i></div>
 </header>
@@ -395,6 +395,7 @@ main{margin:1rem auto 2rem;}
     </div>
     <div class="st-toolbar">
       <div class="seg"><button id="stModus_anw" onclick="setStModus('anw')">Anwesenheit</button><button id="stModus_sitz" onclick="setStModus('sitz')">Bewerten</button><button id="stModus_liste" onclick="setStModus('liste')">Liste</button><button id="stModus_edit" onclick="setStModus('edit')">Sitzplan bearbeiten</button></div>
+      <button id="stNotenBtn" class="btn btn-secondary btn-sm" style="align-self:center" onclick="toggleNoten()" title="Für den Beamer: Punkte im Sitzplan, in der Liste und im Bewertungsfeld ausblenden"></button>
       <div class="form-group" style="max-width:240px;min-width:190px;"><label>Bezeichnung für „Sonstiges“</label><input type="text" id="stSoBez" placeholder="z. B. Präsentation"></div>
       <div id="stZaehler" class="st-zaehler"></div>
       <button class="btn btn-secondary" style="margin-left:auto" onclick="stundeZumStundenbuch()">Eintrag in der Stundenübersicht</button>
@@ -1868,7 +1869,11 @@ function schritt(d){
   let i=ord.indexOf(String(stAuswahl));i=i<0?0:(i+d+ord.length)%ord.length;stAuswahl=ord[i];renderStunde();
 }
 
+// Beamer-Schutz: Noten in der Unterrichtsstunde verbergen (Einstellung bleibt gespeichert, Standard: verborgen)
+let notenAus=(()=>{try{return localStorage.getItem('upNotenAus')!=='0';}catch(e){return true;}})();
+function toggleNoten(){notenAus=!notenAus;try{localStorage.setItem('upNotenAus',notenAus?'1':'0');}catch(e){}renderStunde();}
 function renderStunde(){
+  if($('stNotenBtn'))$('stNotenBtn').textContent=notenAus?'Noten anzeigen':'Noten verbergen';
   const el=$('stInhalt');if(!el)return;
   renderStInfo();
   ['anw','sitz','liste','edit'].forEach(m=>$('stModus_'+m).classList.toggle('on',stModus===m));
@@ -1890,7 +1895,7 @@ function zaehler(k,sch){
 }
 function karte(s,k){
   const st=stStatus(s.id,k), da=istDa(st);
-  const nt=art=>{const n=stNote(s.id,k,art);return `<i class="${art.toLowerCase()}${n?' set':''}">${ART_KURZ[art]} ${n?n.wert:'–'}</i>`;};
+  const nt=art=>{const n=stNote(s.id,k,art);return `<i class="${art.toLowerCase()}${n?' set':''}">${ART_KURZ[art]} ${n?(notenAus?'✓':n.wert):'–'}</i>`;};
   const fertig=da&&stNote(s.id,k,'UB')&&stNote(s.id,k,'HA');
   const lbl={ent:'entschuldigt',unent:'unentschuldigt',spaet:'zu spät'}[st]||'';
   return `<div class="sk ${st}${same(stAuswahl,s.id)?' sel':''}${fertig?' fertig':''}" data-sid="${esc(s.id)}" onclick="${stModus==='anw'?'stAnwKlick':'stWaehle'}(${att(s.id)})">
@@ -1916,8 +1921,8 @@ function zeigeUbPop(k){
   const plan=document.querySelector('#stInhalt .st-plan');if(!karteEl||!plan)return;
   const sys=fachSystem(k.fach), n=stNote(s.id,k,'UB');
   const pop=document.createElement('div');pop.className='np-pop no-print';
-  pop.innerHTML=`<div class="kopf"><span>UB · ${esc(s.vorname)}${n?' · '+n.wert:''}</span><button title="schließen" onclick="stAuswahl=null;renderStunde()">×</button></div>
-    <div class="np ub${sys==='1-6'?' s6':''}">${notenWerte(sys).map(v=>`<button class="${n&&n.wert===v?'on':''}" onclick="stKlick(${att(s.id)},'UB',${v})">${v}</button>`).join('')}</div>`;
+  pop.innerHTML=`<div class="kopf"><span>UB · ${esc(s.vorname)}${n?' · '+(notenAus?'✓':n.wert):''}</span><button title="schließen" onclick="stAuswahl=null;renderStunde()">×</button></div>
+    <div class="np ub${sys==='1-6'?' s6':''}">${notenWerte(sys).map(v=>`<button class="${!notenAus&&n&&n.wert===v?'on':''}" onclick="stKlick(${att(s.id)},'UB',${v})">${v}</button>`).join('')}</div>`;
   plan.appendChild(pop);
   const pr=plan.getBoundingClientRect(), kr=karteEl.getBoundingClientRect();
   let left=kr.left-pr.left;left=Math.max(4,Math.min(left,pr.width-pop.offsetWidth-4));
@@ -1931,8 +1936,8 @@ function panel(k){
     <button class="btn btn-primary" onclick="schritt(0)">Mit der ersten Person beginnen</button></div>`;
   const sys=fachSystem(k.fach), werte=notenWerte(sys), st=stStatus(s.id,k), da=istDa(st);
   const reihe=art=>{const n=stNote(s.id,k,art);
-    return `<div class="np-block"><div class="lbl"><span>${ARTEN[art]}${art==='SO'&&n?' · '+esc(n.bezeichnung):''}</span><span>${n?`<button class="bem-link" onclick="noteBemerkung(${att(n.id)})">${n.bemerkung?'Bemerkung ändern':'+ Bemerkung'}</button> <b>${n.wert}</b>`:''}</span></div>
-      <div class="np ${art.toLowerCase()}${sys==='1-6'?' s6':''}">${werte.map(v=>`<button class="${n&&n.wert===v?'on':''}" onclick="stKlick(${att(s.id)},'${art}',${v})">${v}</button>`).join('')}</div>${n&&n.bemerkung?`<div class="bem-txt">${esc(n.bemerkung)}</div>`:''}</div>`;};
+    return `<div class="np-block"><div class="lbl"><span>${ARTEN[art]}${art==='SO'&&n?' · '+esc(n.bezeichnung):''}</span><span>${n?`<button class="bem-link" onclick="noteBemerkung(${att(n.id)})">${n.bemerkung?'Bemerkung ändern':'+ Bemerkung'}</button> <b>${notenAus?'✓':n.wert}</b>`:''}</span></div>
+      <div class="np ${art.toLowerCase()}${sys==='1-6'?' s6':''}">${werte.map(v=>`<button class="${!notenAus&&n&&n.wert===v?'on':''}" onclick="stKlick(${att(s.id)},'${art}',${v})">${v}</button>`).join('')}</div>${n&&n.bemerkung&&!notenAus?`<div class="bem-txt">${esc(n.bemerkung)}</div>`:''}</div>`;};
   return `<div class="st-panel">
     <h3>${esc(s.vorname)} ${esc(s.nachname)}</h3><p class="sub">${esc(k.fach)} · ${fmtD(k.datum)} · ${stdLabel(k.block)} · ${sys==='1-6'?'Noten 1–6':'Punkte 0–15'}</p>
     <div class="anw4">${['an','spaet','ent','unent'].map(c=>`<button class="anw-btn ${st===c?c:''}" onclick="setStStatus(${att(s.id)},'${c}')">${STATUS_LABEL[c]}</button>`).join('')}</div>
@@ -1940,13 +1945,13 @@ function panel(k){
     <div class="np-nav"><button class="btn btn-secondary btn-sm" onclick="schritt(-1)">← Zurück</button>
       <label class="chk"><input type="checkbox" ${stAutoWeiter?'checked':''} onchange="stAutoWeiter=this.checked"> automatisch weiter</label>
       <button class="btn btn-secondary btn-sm" onclick="schritt(1)">Weiter →</button></div>
-    ${personUebersicht(s,k)}
+    ${notenAus?'<p style="font-size:.8rem;color:var(--muted);margin-top:.8rem">Noten sind verborgen (Beamer-Schutz). Oben „Noten anzeigen“ blendet sie wieder ein.</p>':personUebersicht(s,k)}
   </div>`;
 }
 function renderStListe(k,sch){
   const sys=fachSystem(k.fach), [mi,ma]=sys==='1-6'?[1,6]:[0,15];
   const rows=sortS([...sch]).map(s=>{const st=stStatus(s.id,k), da=istDa(st), so=stNote(s.id,k,'SO');
-    const inp=art=>{const n=stNote(s.id,k,art);return `<input type="number" min="${mi}" max="${ma}" step="1" data-sid="${esc(s.id)}" data-art="${art}" value="${n?n.wert:''}" ${da?'':'disabled'} onchange="stInput(this)" onkeydown="stTaste(event,this)">`;};
+    const inp=art=>{const n=stNote(s.id,k,art);return `<input type="number" min="${mi}" max="${ma}" step="1" data-sid="${esc(s.id)}" data-art="${art}" value="${n?n.wert:''}" ${da?'':'disabled'}${notenAus?' style="-webkit-text-security:disc"':''} onchange="stInput(this)" onkeydown="stTaste(event,this)">`;};
     return `<tr class="${da?'':'abw'}"><td><strong>${esc(nameOf(s))}</strong></td>
       <td><select onchange="setStStatus(${att(s.id)},this.value)">${['an','spaet','ent','unent'].map(c=>`<option value="${c}"${st===c?' selected':''}>${STATUS_LABEL[c]}</option>`).join('')}</select></td>
       <td>${inp('UB')}</td><td>${inp('HA')}</td><td>${inp('SO')}${so?` <span style="font-size:.75rem;color:var(--muted)">${esc(so.bezeichnung)}</span>`:''}</td></tr>`;}).join('');
