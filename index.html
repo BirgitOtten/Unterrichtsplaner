@@ -207,6 +207,13 @@ code{font-family:'Fira Mono',Consolas,monospace;font-size:.85em;background:rgba(
 .st-liste tr.abw td{color:#a19d97;}
 .sp-cell.frei{background:repeating-linear-gradient(45deg,#f3f2ef,#f3f2ef 6px,#eae8e4 6px,#eae8e4 12px)!important;color:#9a958d!important;border:1px solid #e3e1dd;cursor:default;box-shadow:none!important;transform:none!important;}
 .sp-cell.frei .fach-name{font-weight:500;}
+.sp-cell.ausfall{background:repeating-linear-gradient(45deg,#fbeeee,#fbeeee 6px,#f4e1e1 6px,#f4e1e1 12px)!important;color:#9b4a4a!important;border:1px dashed #d9a5a5;box-shadow:none!important;transform:none!important;}
+.sp-cell.ausfall .fach-name{text-decoration:line-through;font-weight:500;}
+.sp-tag{display:inline-block;font-size:.66rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:rgba(255,255,255,.85);color:#333;border-radius:3px;padding:.05rem .3rem;margin-top:.25rem;}
+.sp-cell.fremd{background:#5d5a55!important;color:#fff;}
+.ae-wahl{display:flex;flex-direction:column;gap:.5rem;margin:.6rem 0 1rem;}
+.ae-wahl label{display:flex;gap:.5rem;align-items:center;font-weight:500;cursor:pointer;}
+.ae-box{border:1px solid var(--line);border-radius:6px;padding:.8rem;margin-bottom:.8rem;}
 .sp-head .frei-lbl{display:block;font-size:.72rem;font-weight:500;color:#c2581f;margin-top:.1rem;}
 .ferien-hinweis{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:6px;padding:.75rem 1rem;margin-bottom:1.3rem;font-size:.92rem;}
 .ferien-hinweis b{font-weight:600;}
@@ -376,7 +383,7 @@ main{margin:1rem auto 2rem;}
       <button class="btn btn-secondary" onclick="wocheSchritt(1)" title="Nächste Woche">→</button>
       <button class="btn btn-secondary btn-sm" onclick="wocheSchritt(0)">Aktuelle Woche</button>
       <button class="btn btn-primary" onclick="openAddStunde(null,null)">Stunde eintragen</button>
-      <span class="sp-hint">Klick auf eine Stunde öffnet Sitzplan &amp; Bewertung, der Stift bearbeitet den Stundenplan.</span>
+      <span class="sp-hint">Klick auf eine Stunde öffnet Sitzplan &amp; Bewertung · Stift: Stundenplan bearbeiten · Pfeil: nur an diesem Tag ausfallen lassen oder verschieben · + in einem freien Feld: auch Vertretung/Zusatzstunde</span>
     </div>
     <div class="sp-grid" id="spGrid"></div>
   </div>
@@ -672,6 +679,53 @@ main{margin:1rem auto 2rem;}
 </main>
 
 <!-- MODAL: Stunde -->
+<div class="modal-overlay" id="modalAusnahme">
+  <div class="modal">
+    <h3 id="aeTitel">Diese Stunde einmalig ändern</h3>
+    <p id="aeInfo" style="font-size:.9rem;margin-bottom:.4rem"></p>
+    <input type="hidden" id="aeKlasse"><input type="hidden" id="aeFach"><input type="hidden" id="aeDatum"><input type="hidden" id="aeBlock"><input type="hidden" id="aeId">
+    <div id="aeNeu">
+      <div class="ae-wahl">
+        <label><input type="radio" name="aeTyp" value="entfall" checked onchange="aeTypWechsel()"> Fällt an diesem Tag aus</label>
+        <label><input type="radio" name="aeTyp" value="verlegt" onchange="aeTypWechsel()"> Einmalig verschieben</label>
+      </div>
+      <div class="ae-box" id="aeBoxEntfall"><div class="form-group"><label>Grund (optional)</label><input type="text" id="aeGrund" placeholder="z. B. Klassenfahrt, Exkursion, Prüfung"></div></div>
+      <div class="ae-box" id="aeBoxVerlegt" style="display:none"><div class="form-row">
+        <div class="form-group"><label>Neues Datum</label><input type="date" id="aeNachDatum"></div>
+        <div class="form-group"><label>Stunde</label><select id="aeNachBlock"><option value="0">1./2. Stunde (08:15–09:45)</option><option value="1">3./4. Stunde (10:05–11:35)</option><option value="2">5./6. Stunde (11:50–13:20)</option><option value="3">7./8. Stunde (14:00–15:30)</option></select></div>
+      </div><p style="font-size:.8rem;color:var(--muted)">Geplante Inhalte und Hausaufgaben, die für diese Stunde eingetragen sind, wandern mit.</p></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modalAusnahme')">Abbrechen</button>
+      <button class="btn btn-danger btn-sm" id="aeUndoBtn" onclick="aeRueckgaengig()" style="display:none">Rückgängig machen</button>
+      <button class="btn btn-primary" id="aeSaveBtn" onclick="aeSpeichern()">Speichern</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modalExtra">
+  <div class="modal">
+    <h3 id="exTitel">Einzelne Stunde eintragen</h3>
+    <p id="exInfo" style="font-size:.9rem;margin-bottom:.8rem"></p>
+    <input type="hidden" id="exId">
+    <div class="form-row">
+      <div class="form-group"><label>Datum</label><input type="date" id="exDatum"></div>
+      <div class="form-group"><label>Stunde</label><select id="exBlock"><option value="0">1./2. Stunde (08:15–09:45)</option><option value="1">3./4. Stunde (10:05–11:35)</option><option value="2">5./6. Stunde (11:50–13:20)</option><option value="3">7./8. Stunde (14:00–15:30)</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Klasse</label><select id="exKlasse" onchange="exFremdZeigen()"></select><input type="text" id="exKlasseFrei" placeholder="Klasse eintippen" style="display:none;margin-top:.4rem"></div>
+      <div class="form-group"><label>Fach</label><select id="exFach" onchange="exFremdZeigen()"></select><input type="text" id="exFachFrei" placeholder="Fach eintippen" style="display:none;margin-top:.4rem"></div>
+    </div>
+    <label class="chk" style="margin:.2rem 0 .8rem;display:flex;gap:.4rem;align-items:center"><input type="checkbox" id="exVertretung"> Vertretungsstunde</label>
+    <div class="form-group"><label>Notiz (z. B. Raum, Aufgaben)</label><textarea id="exNotiz" rows="3"></textarea></div>
+    <p id="exHinweis" style="font-size:.8rem;color:var(--muted);margin-top:.5rem"></p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modalExtra')">Abbrechen</button>
+      <button class="btn btn-danger btn-sm" id="exDeleteBtn" onclick="exLoeschen()" style="display:none">Löschen</button>
+      <button class="btn btn-secondary" id="exOpenBtn" onclick="exStundeOeffnen()" style="display:none">Stunde öffnen</button>
+      <button class="btn btn-primary" onclick="exSpeichern()">Speichern</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="modalStunde">
   <div class="modal">
     <h3 id="modalStundeTitle">Stunde eintragen</h3>
@@ -688,6 +742,7 @@ main{margin:1rem auto 2rem;}
       <div class="form-group" style="max-width:120px;"><label>Woche</label>
         <select id="msWocheSel"><option value="AB">jede Woche</option><option value="A">nur uW (ungerade KW)</option><option value="B">nur gW (gerade KW)</option></select></div>
     </div>
+    <p id="msEinmalig" style="font-size:.85rem;margin:-.2rem 0 .6rem"></p>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('modalStunde')">Abbrechen</button>
       <button class="btn btn-danger btn-sm" id="msDeleteBtn" onclick="deleteStunde()" style="display:none">Löschen</button>
@@ -883,7 +938,7 @@ function normalize(){
   if(!Array.isArray(data.kurse))data.kurse=[];
   if(!data.sitzplaene||typeof data.sitzplaene!=='object'||Array.isArray(data.sitzplaene))data.sitzplaene={};
   ['klassen','faecher','schueler','noten'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=[];});
-  ['stundenplan','stundenbuch','anwesenheit','hausaufgaben'].forEach(k=>{if(!Array.isArray(spData[k]))spData[k]=[];});
+  ['stundenplan','stundenbuch','anwesenheit','hausaufgaben','aenderungen'].forEach(k=>{if(!Array.isArray(spData[k]))spData[k]=[];});
 }
 function loadAll(){
   try{data=JSON.parse(localStorage.getItem(KEY_N))||{};}catch(e){data={};}
@@ -999,17 +1054,28 @@ function renderStundenplan(){
   BLOCKS.forEach((b,bi)=>{
     html+=`<div class="sp-time"><div class="block">${b.label}</div>${b.zeit}</div>`;
     TAGE.forEach((t,ti)=>{
-      const ee=spData.stundenplan.filter(s=>s.tag==ti&&s.block==bi&&(s.woche===aktWoche||s.woche==='AB'));
+      const iso=isoLocal(tagDatum(ti)), L=stundenAmSlot(iso,bi), aktiv=L.filter(x=>x.aktiv), weg=L.filter(x=>!x.aktiv);
       if(frei[ti]){
+        const ee=aktiv.length?aktiv:weg;
         html+=ee.length?`<div class="sp-cell frei" title="${esc(frei[ti])}"><div class="fach-name">${esc(ee[0].fach)}</div><div class="klasse-name">${esc(ee[0].klasse)} · fällt aus</div></div>`:'<div class="sp-cell frei"></div>';
-      } else if(!ee.length){
-        html+=`<div class="sp-cell empty-cell" onclick="openAddStunde(${ti},${bi})"><div class="sp-add-icon">+</div></div>`;
-      } else {
-        const e=ee[0];
-        html+=`<div class="sp-cell filled ${getFachColor(e.fach)}" onclick="openStunde(${att(e.fach)},${att(e.klasse)},${bi+1},${ti})">
-          <div class="fach-name">${esc(e.fach)}</div><div class="klasse-name">${esc(e.klasse)}${e.woche==='A'?' · nur uW':e.woche==='B'?' · nur gW':''}</div>
-          <div class="sp-icons">${ee.length>1?'<span class="sp-warn" title="Mehrere Einträge in dieser Stunde">2+</span>':''}<span class="sp-edit" onclick="event.stopPropagation();openAddStunde(${ti},${bi},${att(e.id)})" title="Stunde bearbeiten"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></div>
+      } else if(aktiv.length){
+        const e=aktiv[0], eig=istEigenerKurs(e.klasse,e.fach);
+        const klick=e.status==='extra'&&!eig?`openExtra(null,null,${att(e.aend.id)})`:`openStunde(${att(e.fach)},${att(e.klasse)},${bi+1},${ti})`;
+        const tag=e.status==='extra'?(e.aend.vertretung?'Vertretung':'Zusatzstunde'):e.status==='verlegtHer'?'verlegt vom '+fmtKurz(e.aend.datum):'';
+        const stift=e.status==='normal'?`openAddStunde(${ti},${bi},${att(e.planId)})`:e.status==='extra'?`openExtra(null,null,${att(e.aend.id)})`:`openAusnahme(null,null,null,null,${att(e.aend.id)})`;
+        const aendKn=e.status==='normal'?`<span class="sp-edit" onclick="event.stopPropagation();openAusnahme(${att(e.klasse)},${att(e.fach)},${att(iso)},${bi})" title="Nur an diesem Tag: ausfallen lassen oder verschieben"><svg viewBox="0 0 24 24"><path d="M3 12h13"/><path d="m12 7 5 5-5 5"/><path d="M21 4v16"/></svg></span>`:'';
+        html+=`<div class="sp-cell filled ${eig?getFachColor(e.fach):'fremd'}" onclick="${klick}">
+          <div class="fach-name">${esc(e.fach)}</div><div class="klasse-name">${esc(e.klasse)}${e.woche==='A'?' · nur uW':e.woche==='B'?' · nur gW':''}</div>${tag?`<span class="sp-tag">${esc(tag)}</span>`:''}
+          <div class="sp-icons">${aktiv.length>1?'<span class="sp-warn" title="Mehrere Einträge in dieser Stunde">2+</span>':''}${aendKn}<span class="sp-edit" onclick="event.stopPropagation();${stift}" title="${e.status==='normal'?'Stunde im Stundenplan bearbeiten':'Diese Änderung bearbeiten'}"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></div>
         </div>`;
+      } else if(weg.length){
+        const e=weg[0], a=e.aend;
+        html+=`<div class="sp-cell ausfall" onclick="openAusnahme(null,null,null,null,${att(a.id)})" title="Klicken zum Ändern oder Rückgängigmachen">
+          <div class="fach-name">${esc(e.fach)}</div><div class="klasse-name">${esc(e.klasse)}</div>
+          <span class="sp-tag">${a.typ==='entfall'?'fällt aus'+(a.grund?': '+esc(a.grund):''):'verlegt → '+esc(fmtKurz(a.nachDatum))+', '+esc(BLOCKS[a.nachBlock].label)}</span>
+          <div class="sp-icons"><span class="sp-add-icon" style="font-size:1rem" onclick="event.stopPropagation();openAddStunde(${ti},${bi})" title="Andere Stunde eintragen">+</span></div></div>`;
+      } else {
+        html+=`<div class="sp-cell empty-cell" onclick="openAddStunde(${ti},${bi})"><div class="sp-add-icon">+</div></div>`;
       }
     });
   });
@@ -1019,8 +1085,105 @@ function montagVon(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate())
 function startMontag(){const d=new Date(), m=montagVon(d);if((d.getDay()+6)%7>=5)m.setDate(m.getDate()+7);return m;}  // am Wochenende die kommende Woche zeigen
 function kwVon(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const tag=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-tag);const j=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-j)/86400000+1)/7);}
 function wocheSchritt(d){if(d===0)spMontag=startMontag();else{spMontag=new Date(spMontag.getFullYear(),spMontag.getMonth(),spMontag.getDate()+7*d);}renderStundenplan();}
+// ===================== EINMALIGE ÄNDERUNGEN (Ausfall, Verschieben, Zusatz-/Vertretungsstunden) =====================
+// spData.aenderungen: {id,typ:'entfall'|'verlegt'|'extra',klasse,fach,datum,block(0–3),grund?,nachDatum?,nachBlock?,vertretung?,notiz?}
+function aendListe(){if(!Array.isArray(spData.aenderungen))spData.aenderungen=[];return spData.aenderungen;}
+function fmtKurz(iso){if(!iso)return '';const [y,m,d]=iso.split('-').map(Number);return wtKurz(iso)+' '+String(d).padStart(2,'0')+'.'+String(m).padStart(2,'0')+'.';}
+function istEigenerKurs(k,f){return data.klassen.includes(k)&&data.faecher.some(x=>x.name===f);}
+// alle Stunden in einem Zeitfenster: regulär (ggf. ausgefallen/verlegt), Zusatzstunden, hierher verlegte Stunden
+function stundenAmSlot(dt,bi){
+  const [y,m,d]=dt.split('-').map(Number), x=new Date(y,m-1,d), wt=(x.getDay()+6)%7, par=kwVon(x)%2===1?'A':'B', A=aendListe(), out=[];
+  if(wt<=4)spData.stundenplan.filter(e=>e.tag==wt&&e.block==bi&&(e.woche==='AB'||e.woche===par)).forEach(e=>{
+    const a=A.find(z=>(z.typ==='entfall'||z.typ==='verlegt')&&z.datum===dt&&z.block==bi&&z.klasse===e.klasse&&z.fach===e.fach);
+    out.push({klasse:e.klasse,fach:e.fach,woche:e.woche,planId:e.id,aend:a||null,status:a?a.typ:'normal',aktiv:!a});
+  });
+  A.filter(z=>z.typ==='extra'&&z.datum===dt&&z.block==bi).forEach(z=>out.push({klasse:z.klasse,fach:z.fach,aend:z,status:'extra',aktiv:true}));
+  A.filter(z=>z.typ==='verlegt'&&z.nachDatum===dt&&z.nachBlock==bi).forEach(z=>out.push({klasse:z.klasse,fach:z.fach,aend:z,status:'verlegtHer',aktiv:true}));
+  return out;
+}
+function aeTypWechsel(){const t=document.querySelector('input[name=aeTyp]:checked').value;$('aeBoxEntfall').style.display=t==='entfall'?'':'none';$('aeBoxVerlegt').style.display=t==='verlegt'?'':'none';}
+function openAusnahme(klasse,fach,datum,block,aendId){
+  const a=aendId?aendListe().find(z=>same(z.id,aendId)):null;
+  if(a){klasse=a.klasse;fach=a.fach;datum=a.datum;block=a.block;}
+  $('aeId').value=a?a.id:'';$('aeKlasse').value=klasse;$('aeFach').value=fach;$('aeDatum').value=datum;$('aeBlock').value=block;
+  $('aeInfo').innerHTML=`<b>${esc(kursLabel(klasse,fach))}</b> · ${esc(fmtKurz(datum))} · ${esc(BLOCKS[block].label)}`;
+  document.querySelector(`input[name=aeTyp][value=${a?a.typ:'entfall'}]`).checked=true;
+  $('aeGrund').value=a&&a.grund||'';$('aeNachDatum').value=a&&a.nachDatum||datum;$('aeNachBlock').value=a?String(a.nachBlock??block):String(block);
+  $('aeTitel').textContent=a?'Einmalige Änderung':'Diese Stunde einmalig ändern';
+  $('aeUndoBtn').style.display=a?'':'none';
+  aeTypWechsel();openModal('modalAusnahme');
+}
+// geplante Inhalte und fällige Hausaufgaben mit der Stunde umziehen
+function umziehen(klasse,fach,vonD,vonB,nachD,nachB){
+  const e=sbEintrag(klasse,fach,vonD,vonB+1);
+  if(e&&!sbEintrag(klasse,fach,nachD,nachB+1)){e.datum=nachD;e.block=String(nachB+1);}
+  spData.hausaufgaben.forEach(h=>{if(h.klasse===klasse&&h.fach===fach&&h.faellig===vonD)h.faellig=nachD;});
+}
+function aeSpeichern(){
+  const klasse=$('aeKlasse').value, fach=$('aeFach').value, datum=$('aeDatum').value, block=+$('aeBlock').value;
+  const typ=document.querySelector('input[name=aeTyp]:checked').value, A=aendListe();
+  let a=$('aeId').value?A.find(z=>same(z.id,$('aeId').value)):null;
+  if(a&&a.typ==='verlegt')umziehen(klasse,fach,a.nachDatum,a.nachBlock,datum,block); // alte Verschiebung zurücknehmen
+  if(!a){a={id:newId(),klasse,fach,datum,block};A.push(a);}
+  a.typ=typ;
+  if(typ==='entfall'){a.grund=$('aeGrund').value.trim();delete a.nachDatum;delete a.nachBlock;}
+  else{
+    const nd=$('aeNachDatum').value, nb=+$('aeNachBlock').value;
+    if(!nd){alert('Bitte ein neues Datum wählen.');return;}
+    if(nd===datum&&nb===block){alert('Bitte einen anderen Termin wählen.');return;}
+    const fg=freiGrund(nd);if(fg&&!confirm(fmtD(nd)+' ist schulfrei ('+fg+'). Trotzdem dorthin verschieben?'))return;
+    a.nachDatum=nd;a.nachBlock=nb;delete a.grund;umziehen(klasse,fach,datum,block,nd,nb);
+  }
+  saveS();closeModal('modalAusnahme');renderStundenplan();toast(typ==='entfall'?'Stunde fällt an diesem Tag aus':'Stunde verschoben auf '+fmtKurz(a.nachDatum));
+}
+function aeRueckgaengig(){
+  const a=aendListe().find(z=>same(z.id,$('aeId').value));if(!a)return;
+  if(a.typ==='verlegt')umziehen(a.klasse,a.fach,a.nachDatum,a.nachBlock,a.datum,a.block);
+  spData.aenderungen=aendListe().filter(z=>z!==a);
+  saveS();closeModal('modalAusnahme');renderStundenplan();toast('Stunde findet wieder regulär statt');
+}
+function exFremdZeigen(){$('exKlasseFrei').style.display=$('exKlasse').value==='__frei'?'':'none';$('exFachFrei').style.display=$('exFach').value==='__frei'?'':'none';
+  const k=$('exKlasse').value==='__frei'?$('exKlasseFrei').value:$('exKlasse').value, f=$('exFach').value==='__frei'?$('exFachFrei').value:$('exFach').value;
+  $('exHinweis').textContent=$('exKlasse').value==='__frei'||$('exFach').value==='__frei'?'Andere Klasse bzw. anderes Fach: Die Stunde erscheint im Stundenplan mit deiner Notiz – ohne Sitzplan und Noten.':'Eigener Kurs: Die Stunde öffnest du wie gewohnt mit Anwesenheit, Sitzplan und Bewertung.';}
+function openExtra(datum,block,aendId){
+  updateSelects();
+  const a=aendId?aendListe().find(z=>same(z.id,aendId)):null;
+  $('exKlasse').innerHTML='<option value="">– wählen –</option>'+data.klassen.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('')+'<option value="__frei">andere Klasse …</option>';
+  $('exFach').innerHTML='<option value="">– wählen –</option>'+data.faecher.map(f=>`<option value="${esc(f.name)}">${esc(f.name)}</option>`).join('')+'<option value="__frei">anderes Fach …</option>';
+  $('exId').value=a?a.id:'';
+  $('exDatum').value=a?a.datum:datum;$('exBlock').value=String(a?a.block:block);
+  const kE=a&&data.klassen.includes(a.klasse), fE=a&&data.faecher.some(x=>x.name===a.fach);
+  $('exKlasse').value=a?(kE?a.klasse:'__frei'):'';$('exKlasseFrei').value=a&&!kE?a.klasse:'';
+  $('exFach').value=a?(fE?a.fach:'__frei'):'';$('exFachFrei').value=a&&!fE?a.fach:'';
+  $('exVertretung').checked=!!(a&&a.vertretung);$('exNotiz').value=a&&a.notiz||'';
+  $('exTitel').textContent=a?'Einzelne Stunde':'Einzelne Stunde eintragen';
+  $('exInfo').textContent='Nur an diesem einen Termin – der reguläre Stundenplan bleibt unverändert.';
+  $('exDeleteBtn').style.display=a?'':'none';$('exOpenBtn').style.display=a&&istEigenerKurs(a.klasse,a.fach)?'':'none';
+  exFremdZeigen();openModal('modalExtra');
+}
+function exSpeichern(){
+  const klasse=($('exKlasse').value==='__frei'?$('exKlasseFrei').value:$('exKlasse').value).trim();
+  const fach=($('exFach').value==='__frei'?$('exFachFrei').value:$('exFach').value).trim();
+  const datum=$('exDatum').value, block=+$('exBlock').value;
+  if(!klasse||!fach||!datum)return alert('Bitte Datum, Klasse und Fach angeben.');
+  if(klasse.includes('|'))return alert('Das Zeichen | ist nicht erlaubt.');
+  const A=aendListe();let a=$('exId').value?A.find(z=>same(z.id,$('exId').value)):null;
+  if(!a){a={id:newId(),typ:'extra'};A.push(a);}
+  Object.assign(a,{klasse,fach,datum,block,vertretung:$('exVertretung').checked,notiz:$('exNotiz').value.trim()});
+  saveS();closeModal('modalExtra');renderStundenplan();toast('Einzelne Stunde eingetragen: '+fmtKurz(datum)+', '+BLOCKS[block].label);
+}
+function exLoeschen(){
+  const id=$('exId').value;if(!id||!confirm('Diese einzelne Stunde entfernen?'))return;
+  spData.aenderungen=aendListe().filter(z=>!same(z.id,id));saveS();closeModal('modalExtra');renderStundenplan();
+}
+function exStundeOeffnen(){
+  const a=aendListe().find(z=>same(z.id,$('exId').value));if(!a)return;closeModal('modalExtra');
+  openStunde(a.fach,a.klasse,a.block+1,null);$('stDatum').value=a.datum;renderStunde();
+}
 function openAddStunde(tag,block,editId){
   updateSelects();
+  const dIso=tag==null?'':datumFuerTag(tag);
+  $('msEinmalig').innerHTML=editId||tag==null?'':`Vertretung oder Zusatzstunde nur am ${esc(fmtKurz(dIso))}? <a href="#" onclick="closeModal('modalStunde');openExtra(${att(dIso)},${block});return false">Hier als einzelne Stunde eintragen</a>`;
   $('msEditId').value=editId||'';
   $('msDeleteBtn').style.display=editId?'inline-block':'none';
   $('modalStundeTitle').textContent=editId?'Stunde bearbeiten':'Stunde eintragen';
@@ -1245,7 +1408,7 @@ function renameKlasse(alt){
   data.kurse.forEach(x=>{if(x.klasse===alt)x.klasse=neu;});
   if(data.sitzplaene[alt]){data.sitzplaene[neu]=data.sitzplaene[alt];delete data.sitzplaene[alt];}
   ['belegung','bemerkungen'].forEach(f=>{const o=data[f];Object.keys(o).forEach(key=>{const t=key.split('|');if(t[1]===alt){t[1]=neu;o[t.join('|')]=o[key];delete o[key];}});});
-  ['stundenplan','stundenbuch','anwesenheit','hausaufgaben'].forEach(x=>spData[x].forEach(e=>{if(e.klasse===alt)e.klasse=neu;}));
+  ['stundenplan','stundenbuch','anwesenheit','hausaufgaben','aenderungen'].forEach(x=>(spData[x]||[]).forEach(e=>{if(e.klasse===alt)e.klasse=neu;}));
   saveN();saveS();refreshAll();toast('Klasse umbenannt: '+alt+' → '+neu);
 }
 function renderKlassenList(){
@@ -2182,9 +2345,8 @@ function naechsteStunde(klasse,fach,ab){
   if(!klasse||!fach||!ab)return '';
   const [y,m,d]=ab.split('-').map(Number);
   for(let i=1;i<=70;i++){
-    const t=new Date(y,m-1,d+i), wt=(t.getDay()+6)%7;if(wt>4||freiGrund(isoLocal(t)))continue;
-    const par=kwVon(t)%2===1?'A':'B';
-    if(spData.stundenplan.some(e=>e.klasse===klasse&&e.fach===fach&&e.tag==wt&&(e.woche==='AB'||e.woche===par)))return isoLocal(t);
+    const t=new Date(y,m-1,d+i), iso=isoLocal(t);if(freiGrund(iso))continue;
+    for(let bi=0;bi<4;bi++)if(stundenAmSlot(iso,bi).some(z=>z.aktiv&&z.klasse===klasse&&z.fach===fach))return iso;
   }
   return '';
 }
@@ -2205,7 +2367,10 @@ function sbSchritt(r){
 function sbEintrag(k,f,dt,b){return spData.stundenbuch.find(e=>e.klasse===k&&e.fach===f&&e.datum===dt&&String(e.block)===String(b));}
 function stundenAmTag(dt){
   const [y,m,d]=dt.split('-').map(Number), x=new Date(y,m-1,d), wt=(x.getDay()+6)%7, par=kwVon(x)%2===1?'A':'B';
-  const l=wt>4?[]:spData.stundenplan.filter(e=>e.tag==wt&&(e.woche==='AB'||e.woche===par)).map(e=>({klasse:e.klasse,fach:e.fach,block:String(e.block+1)}));
+  const l=[];for(let bi=0;bi<4;bi++)stundenAmSlot(dt,bi).filter(z=>istEigenerKurs(z.klasse,z.fach)).forEach(z=>{if(!l.some(q=>q.klasse===z.klasse&&q.fach===z.fach&&q.block===String(bi+1))){
+    const a=z.aend, info=z.status==='extra'?(a.vertretung?'Vertretung':'Zusatzstunde'):z.status==='verlegtHer'?'verlegt vom '+fmtKurz(a.datum):'';
+    const aus=z.status==='entfall'?'fällt aus'+(a.grund?': '+a.grund:''):z.status==='verlegt'?'verlegt → '+fmtKurz(a.nachDatum)+', '+BLOCKS[a.nachBlock].label:'';
+    l.push({klasse:z.klasse,fach:z.fach,block:String(bi+1),info,ausfall:aus});}});
   spData.stundenbuch.filter(e=>e.datum===dt).forEach(e=>{if(!l.some(z=>z.klasse===e.klasse&&z.fach===e.fach&&z.block===String(e.block)))l.push({klasse:e.klasse,fach:e.fach,block:String(e.block),extra:true});});
   return l.sort((a,b)=>a.block.localeCompare(b.block));
 }
@@ -2226,11 +2391,12 @@ function renderSbPlan(){
     if(!l.length){html+='<p class="empty" style="padding:.6rem">Kein Unterricht laut Stundenplan.</p></div>';return;}
     l.forEach(z=>{
       const e=sbEintrag(z.klasse,z.fach,dt,z.block), g=e&&e.geplant&&e.geplant.trim();
-      if(!frei){ges++;if(g)gepl++;}
+      const weg=frei||z.ausfall;
+      if(!weg){ges++;if(g)gepl++;}
       const a=`${att(z.klasse)},${att(z.fach)},${att(dt)},${att(z.block)}`;
-      html+=`<div class="sbp${frei?' frei':(!g?' offen':'')}">
-        <div class="kopf"><b>${esc(kursLabel(z.klasse,z.fach))}</b><span>${stdLabel(z.block)}${z.extra?' · zusätzlich':''}</span><br>
-          ${frei?'<span class="badge badge-gray">fällt aus</span>':g?'<span class="badge badge-green">geplant</span>':'<span class="badge badge-yellow">noch nicht geplant</span>'}
+      html+=`<div class="sbp${weg?' frei':(!g?' offen':'')}">
+        <div class="kopf"><b>${esc(kursLabel(z.klasse,z.fach))}</b><span>${stdLabel(z.block)}${z.extra?' · zusätzlich':''}${z.info?' · '+esc(z.info):''}</span><br>
+          ${weg?`<span class="badge badge-gray">${esc(z.ausfall||'fällt aus')}</span>`:g?'<span class="badge badge-green">geplant</span>':'<span class="badge badge-yellow">noch nicht geplant</span>'}
           ${!frei&&e&&e.keineNoten?' <span class="badge badge-gray">keine Noten</span>':''}
           ${e&&e.ha?`<div style="font-size:.8rem;margin-top:.35rem"><b>HA aufgegeben:</b> ${esc(e.ha)}</div>`:''}
           ${spData.hausaufgaben.filter(h=>h.klasse===z.klasse&&h.fach===z.fach&&h.faellig===dt).map(h=>`<div style="font-size:.8rem;margin-top:.35rem;color:#a8481a"><b>HA fällig:</b> ${esc(h.text)}</div>`).join('')}</div>
@@ -2301,9 +2467,8 @@ function wtKurz(iso){const [y,m,d]=iso.split('-').map(Number);return ['So','Mo',
 // nächste Stunde desselben Kurses laut Stundenplan (Ferien und freie Tage werden übersprungen)
 function stUebertragZiel(k){
   const d=naechsteStunde(k.klasse,k.fach,k.datum);if(!d)return null;
-  const [y,m,dd]=d.split('-').map(Number), t=new Date(y,m-1,dd), wt=(t.getDay()+6)%7, par=kwVon(t)%2===1?'A':'B';
-  const sp=spData.stundenplan.filter(x=>x.klasse===k.klasse&&x.fach===k.fach&&x.tag==wt&&(x.woche==='AB'||x.woche===par)).sort((a,b)=>a.block-b.block)[0];
-  return sp?{datum:d,block:String(Number(sp.block)+1)}:null;
+  for(let bi=0;bi<4;bi++)if(stundenAmSlot(d,bi).some(z=>z.aktiv&&z.klasse===k.klasse&&z.fach===k.fach))return {datum:d,block:String(bi+1)};
+  return null;
 }
 function stUebertrag(wert){
   const k=stK();if(!stBereit(k))return;
